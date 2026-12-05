@@ -1,0 +1,7 @@
+.venv
+__pycache__
+builds
+vercel
+toolchain
+*.apk
+server.log
