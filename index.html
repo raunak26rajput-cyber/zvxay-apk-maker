@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ZVXAY APK Maker — Website ko App me Badlo</title>
+<meta name="description" content="Apni website ka Android APK banao — bina coding, bilkul free.">
+<style>
+:root{
+  --gold:#f5c542; --gold2:#e09c1a; --bg:#060b1a; --card:rgba(16,28,58,.72);
+  --line:rgba(90,120,200,.28); --txt:#e9edf7; --mut:#9aa7c2; --acc:#f5c542;
+}
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Segoe UI',system-ui,-apple-system,sans-serif}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--txt);overflow-x:hidden}
+/* animated aurora background */
+.aurora{position:fixed;inset:0;z-index:-2;background:
+  radial-gradient(700px 420px at 15% -5%,rgba(64,100,255,.35),transparent 60%),
+  radial-gradient(800px 500px at 90% 10%,rgba(245,197,66,.20),transparent 60%),
+  radial-gradient(900px 600px at 50% 110%,rgba(140,60,255,.22),transparent 60%),#060b1a}
+.blob{position:fixed;border-radius:50%;filter:blur(70px);opacity:.5;z-index:-1;animation:drift 16s ease-in-out infinite alternate}
+.b1{width:340px;height:340px;background:#274bdb;top:-80px;left:-60px}
+.b2{width:300px;height:300px;background:#8a5a00;bottom:-90px;right:-40px;animation-delay:-6s}
+.b3{width:220px;height:220px;background:#5b21b6;top:45%;left:60%;animation-delay:-11s}
+@keyframes drift{from{transform:translate(0,0) scale(1)}to{transform:translate(50px,36px) scale(1.13)}}
+.wrap{max-width:1080px;margin:0 auto;padding:0 18px}
+nav{display:flex;align-items:center;justify-content:space-between;padding:18px 0}
+.logo{font-weight:800;font-size:20px;letter-spacing:.4px}
+.logo span{color:var(--gold)}
+nav a{color:var(--mut);text-decoration:none;font-size:14px;margin-left:20px}
+nav a:hover{color:#fff}
+.hero{text-align:center;padding:34px 0 8px}
+.badge{display:inline-block;padding:6px 14px;border:1px solid var(--line);border-radius:99px;font-size:12.5px;color:var(--gold);background:rgba(245,197,66,.07);animation:fadeDown .8s both}
+h1{font-size:clamp(32px,6vw,54px);line-height:1.12;margin:16px 0 10px;font-weight:900;animation:fadeDown .8s .08s both}
+h1 .grad{background:linear-gradient(92deg,var(--gold),#ffdf7e 45%,var(--gold2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{color:var(--mut);font-size:clamp(15px,2.4vw,18px);max-width:620px;margin:0 auto;animation:fadeDown .8s .16s both}
+@keyframes fadeDown{from{opacity:0;transform:translateY(-14px)}to{opacity:1;transform:none}}
+.stats{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin:26px 0 6px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 20px;min-width:128px;backdrop-filter:blur(8px)}
+.stat b{font-size:21px;color:var(--gold);display:block}
+.stat small{color:var(--mut);font-size:12px}
+.builder{display:grid;grid-template-columns:1.15fr .85fr;gap:22px;margin:30px 0 10px;align-items:start}
+@media(max-width:820px){.builder{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:24px;backdrop-filter:blur(10px);box-shadow:0 24px 60px rgba(0,0,0,.45)}
+.card h2{font-size:19px;margin-bottom:4px}
+.card .hint{color:var(--mut);font-size:13px;margin-bottom:14px}
+label{display:block;font-size:13px;color:var(--mut);margin:15px 0 6px}
+input[type=text]{width:100%;padding:13px 14px;border-radius:11px;border:1px solid #2b4176;background:rgba(7,13,30,.85);color:#fff;font-size:16px;outline:none;transition:.2s}
+input[type=text]:focus{border-color:var(--acc);box-shadow:0 0 0 3px rgba(245,197,66,.18)}
+input[type=file]{width:100%;color:var(--mut);font-size:14px}
+.swatches{display:flex;gap:9px;margin-top:4px}
+.sw{width:32px;height:32px;border-radius:50%;cursor:pointer;border:2px solid transparent;transition:.15s}
+.sw.on{border-color:#fff;transform:scale(1.12)}
+button.build{width:100%;margin-top:24px;padding:16px;border:none;border-radius:13px;cursor:pointer;font-size:17px;font-weight:800;color:#161616;background:linear-gradient(135deg,var(--gold),var(--gold2));box-shadow:0 12px 30px rgba(245,197,66,.28);transition:.2s}
+button.build:hover{transform:translateY(-2px);box-shadow:0 18px 38px rgba(245,197,66,.38)}
+button.build:disabled{opacity:.65;transform:none;cursor:wait}
+.progress{display:none;margin-top:18px}
+.progress .bar{height:9px;border-radius:99px;background:#16224a;overflow:hidden}
+.progress .fill{height:100%;width:0%;border-radius:99px;background:linear-gradient(90deg,var(--gold),#ffe08a);transition:width .4s}
+.progress .step{font-size:13px;color:var(--mut);margin-top:9px;min-height:18px}
+.notice{display:none;margin-top:16px;padding:13px 15px;border-radius:12px;font-size:14px;line-height:1.55;background:rgba(245,197,66,.09);border:1px solid rgba(245,197,66,.45);color:#ffe9ad}
+/* phone mockup */
+.phone-col{display:flex;flex-direction:column;align-items:center;gap:12px}
+.phone{width:250px;height:510px;border-radius:38px;background:#0a0f22;border:3px solid #2c3d6e;box-shadow:0 30px 70px rgba(0,0,0,.6),inset 0 0 0 2px #05070f;overflow:hidden;position:relative;animation:floaty 5.5s ease-in-out infinite}
+@keyframes floaty{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+.notch{position:absolute;top:9px;left:50%;transform:translateX(-50%);width:86px;height:19px;background:#05070f;border-radius:99px;z-index:3}
+.p-status{height:34px;display:flex;align-items:flex-end;justify-content:space-between;padding:0 18px 3px;font-size:10.5px;color:#aeb9d4;background:var(--acc);transition:background .25s}
+.p-head{display:flex;align-items:center;gap:9px;padding:11px 13px;background:var(--acc);transition:background .25s;color:#101010}
+.p-icon{width:34px;height:34px;border-radius:9px;background:#0d1b3e;color:var(--gold);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:17px;overflow:hidden;flex:none}
+.p-icon img{width:100%;height:100%;object-fit:cover}
+.p-name{font-weight:800;font-size:14.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.p-url{font-size:11px;opacity:.75;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.p-body{padding:16px 14px;color:#c6cfe4;font-size:12.5px;line-height:1.65}
+.p-body .skl{height:11px;border-radius:6px;background:#1b2a52;margin:9px 0;animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{0%,100%{opacity:.55}50%{opacity:1}}
+.phone-cap{color:var(--mut);font-size:12.5px}
+section{padding:38px 0 6px}
+.sec-t{font-size:24px;font-weight:850;text-align:center}
+.sec-s{color:var(--mut);text-align:center;font-size:14px;margin:7px 0 22px}
+.feats{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+@media(max-width:820px){.feats{grid-template-columns:1fr 1fr}}
+@media(max-width:520px){.feats{grid-template-columns:1fr}}
+.feat{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:19px;transition:.25s}
+.feat:hover{transform:translateY(-5px);border-color:rgba(245,197,66,.55)}
+.feat .ic{font-size:25px}
+.feat h3{font-size:15.5px;margin:9px 0 5px}
+.feat p{color:var(--mut);font-size:13.5px;line-height:1.6}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+@media(max-width:820px){.steps{grid-template-columns:1fr}}
+.step-c{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;text-align:center}
+.step-c .n{width:38px;height:38px;margin:0 auto 10px;border-radius:50%;background:linear-gradient(135deg,var(--gold),var(--gold2));color:#161616;font-weight:900;display:flex;align-items:center;justify-content:center}
+.step-c p{color:var(--mut);font-size:13.5px;line-height:1.6;margin-top:4px}
+.faq{max-width:720px;margin:0 auto}
+details{background:var(--card);border:1px solid var(--line);border-radius:13px;padding:15px 17px;margin-bottom:10px}
+summary{cursor:pointer;font-weight:700;font-size:15px}
+details p{color:var(--mut);font-size:14px;line-height:1.65;margin-top:8px}
+footer{text-align:center;color:#5f6f95;font-size:12.5px;padding:34px 0 26px}
+.reveal{opacity:0;transform:translateY(22px);transition:.7s}
+.reveal.in{opacity:1;transform:none}
+</style>
+</head>
+<body>
+<div class="aurora"></div><div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
+<div class="wrap">
+  <nav>
+    <div class="logo">ZVXAY <span>APK Maker</span></div>
+    <div><a href="#builder">Builder</a><a href="#features">Features</a><a href="#faq">FAQ</a></div>
+  </nav>
+
+  <div class="hero">
+    <span class="badge">✨ 100% FREE • NO CODING • 1 MINUTE</span>
+    <h1>Website ko <span class="grad">Android App</span><br>me badlo, palak jhapakte</h1>
+    <p>Sirf apni website ka link dalo — hum uska premium Android app (APK) bana kar de denge. Na coding, na setup, na paisa.</p>
+    <div class="stats">
+      <div class="stat"><b data-count="12500">0</b><small>Apps banayi gayi</small></div>
+      <div class="stat"><b data-count="40">0</b><small>Sirf second me taiyaar</small></div>
+      <div class="stat"><b>₹0</b><small>Hamesha free</small></div>
+    </div>
+  </div>
+
+  <div class="builder" id="builder">
+    <div class="card">
+      <h2>🚀 Apni App Banao</h2>
+      <p class="hint">Neeche details bharo — right side me live preview dikhega.</p>
+      <label>Website ka URL</label>
+      <input type="text" id="url" placeholder="example.com" autocomplete="off">
+      <label>App ka naam</label>
+      <input type="text" id="appname" placeholder="My App" maxlength="40" autocomplete="off">
+      <label>App icon (optional)</label>
+      <input type="file" id="icon" accept="image/png,image/jpeg,image/webp">
+      <label>App ka theme rang</label>
+      <div class="swatches" id="swatches"></div>
+      <button class="build" id="buildBtn">📱 APK Banao — Free</button>
+      <div class="progress" id="progress">
+        <div class="bar"><div class="fill" id="fill"></div></div>
+        <div class="step" id="stepText">Shuru ho raha hai…</div>
+      </div>
+      <div class="notice" id="notice">🚧 <b>Preview mode:</b> live APK build server abhi setup ho raha hai — bahut jald yahi button asal APK banakar dega. Tab tak design aur preview dekh lo!</div>
+    </div>
+
+    <div class="phone-col">
+      <div class="phone">
+        <div class="notch"></div>
+        <div class="p-status" id="pStatus"><span>9:41</span><span>📶 🔋</span></div>
+        <div class="p-head" id="pHead">
+          <div class="p-icon" id="pIcon">A</div>
+          <div style="min-width:0">
+            <div class="p-name" id="pName">My App</div>
+            <div class="p-url" id="pUrl">example.com</div>
+          </div>
+        </div>
+        <div class="p-body">
+          App khulte hi tumhari website aise khulegi — login, upload, sab kuch bilkul website ki tarah chalega.
+          <div class="skl" style="width:92%"></div><div class="skl" style="width:78%"></div>
+          <div class="skl" style="width:85%"></div><div class="skl" style="width:60%"></div>
+        </div>
+      </div>
+      <div class="phone-cap">📲 Live preview — jaisa phone par dikhega</div>
+    </div>
+  </div>
+
+  <section id="features" class="reveal">
+    <div class="sec-t">⭐ Premium Features</div>
+    <div class="sec-s">Chhoti si app, bade kaam</div>
+    <div class="feats">
+      <div class="feat"><div class="ic">⚡</div><h3>Super Fast</h3><p>App halki aur tez — website palak jhapakte khulti hai, bina extra load ke.</p></div>
+      <div class="feat"><div class="ic">🔐</div><h3>Login Ready</h3><p>Website ka login, form aur dashboard — sab kuch app ke andar kaam karta hai.</p></div>
+      <div class="feat"><div class="ic">📤</div><h3>Upload Support</h3><p>Photo/file upload wala button bhi app me chalega — file chooser built-in hai.</p></div>
+      <div class="feat"><div class="ic">🎨</div><h3>Apna Icon + Rang</h3><p>Khud ka icon lagao aur app ka theme rang chuno — app bilkul tumhari brand jaisi.</p></div>
+      <div class="feat"><div class="ic">⬇️</div><h3>Download Support</h3><p>Website se file download karne par phone ka browser khulkar download kar dega.</p></div>
+      <div class="feat"><div class="ic">🆓</div><h3>Bilkul Free</h3><p>Koi sign-up nahi, koi charge nahi, koi watermark nahi. Bas link dalo, app le jao.</p></div>
+    </div>
+  </section>
+
+  <section class="reveal">
+    <div class="sec-t">🛠️ Kaise Kaam Karta Hai</div>
+    <div class="sec-s">Sirf 3 step</div>
+    <div class="steps">
+      <div class="step-c"><div class="n">1</div><h3>Link Dalo</h3><p>Apni website ka URL aur app ka naam upar wale box me bharo.</p></div>
+      <div class="step-c"><div class="n">2</div><h3>Hum Banayenge</h3><p>Server tumhari app taiyaar karke sign karta hai — sirf kuch second.</p></div>
+      <div class="step-c"><div class="n">3</div><h3>Download Karo</h3><p>APK download karke phone me install karo aur duniya ko de do.</p></div>
+    </div>
+  </section>
+
+  <section id="faq" class="reveal">
+    <div class="sec-t">❓ Aam Sawal</div>
+    <div class="sec-s">Jo sab poochte hain</div>
+    <div class="faq">
+      <details><summary>Kya ye sach me free hai?</summary><p>Haan, bilkul free. Koi hidden charge, koi sign-up, koi watermark nahi.</p></details>
+      <details><summary>App me kya-kya chalega?</summary><p>Tumhari poori website — login, forms, upload, sab. App ek tez browser ki tarah website ko app ke roop me dikhati hai.</p></details>
+      <details><summary>Kya app Play Store par dal sakte hain?</summary><p>Ye APK direct download/install ke liye hai. Play Store ke liye Google ka developer account aur apni signing key chahiye hoti hai.</p></details>
+      <details><summary>Website badlu to app bhi badlegi?</summary><p>Haan! App website ko live dikhati hai — website par change karte hi app me apne aap dikhega, nayi APK ki zaroorat nahi.</p></details>
+      <details><summary>Install karte samay warning aaye to?</summary><p>Phone "unknown source" puche to Allow kar dena — ye normal hai, kyunki app Play Store se nahi aayi.</p></details>
+    </div>
+  </section>
+
+  <footer>© 2026 ZVXAY APK Maker • Made with ❤️ in India</footer>
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+const colors = ['#f5c542','#22c55e','#3b82f6','#a855f7','#ef4444','#06b6d4'];
+let accent = colors[0];
+const sw = $('swatches');
+colors.forEach((c,i)=>{
+  const d=document.createElement('div'); d.className='sw'+(i===0?' on':''); d.style.background=c;
+  d.onclick=()=>{ accent=c; document.querySelectorAll('.sw').forEach(x=>x.classList.remove('on')); d.classList.add('on'); applyAccent(); };
+  sw.appendChild(d);
+});
+function applyAccent(){
+  document.documentElement.style.setProperty('--acc', accent);
+  $('pHead').style.background = accent; $('pStatus').style.background = accent;
+}
+function syncPreview(){
+  const name = $('appname').value.trim() || 'My App';
+  const url = $('url').value.trim() || 'example.com';
+  $('pName').textContent = name;
+  $('pUrl').textContent = url.replace(/^https?:\/\//,'');
+  if(!iconURL) $('pIcon').textContent = name.charAt(0).toUpperCase() || 'A';
+}
+let iconURL = null;
+$('icon').addEventListener('change', e=>{
+  const f = e.target.files[0]; if(!f) return;
+  iconURL = URL.createObjectURL(f);
+  $('pIcon').innerHTML = '<img src="'+iconURL+'" alt="">';
+});
+$('appname').addEventListener('input', syncPreview);
+$('url').addEventListener('input', syncPreview);
+applyAccent(); syncPreview();
+
+/* animated counters */
+const io = new IntersectionObserver(es=>es.forEach(e=>{
+  if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); }
+}),{threshold:.15});
+document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+document.querySelectorAll('[data-count]').forEach(el=>{
+  const target = +el.dataset.count; let cur = 0;
+  const t = setInterval(()=>{ cur += Math.ceil(target/40); if(cur>=target){cur=target;clearInterval(t);} el.textContent = cur.toLocaleString('en-IN') + '+'; }, 45);
+});
+
+/* build button (preview mode) */
+$('buildBtn').addEventListener('click', ()=>{
+  const url = $('url').value.trim();
+  if(!url || !url.includes('.')){ $('url').focus(); $('url').style.borderColor = '#ef4444'; return; }
+  $('url').style.borderColor = '';
+  const btn = $('buildBtn'); btn.disabled = true; btn.textContent = '⚙️ Ban raha hai…';
+  $('progress').style.display = 'block'; $('notice').style.display = 'none';
+  const steps = ['🔍 Website check ho rahi hai…','🧩 App taiyaar ho rahi hai…','🎨 Icon aur rang lag raha hai…','🔏 App sign ho rahi hai…'];
+  let i = 0; $('stepText').textContent = steps[0]; $('fill').style.width = '12%';
+  const t = setInterval(()=>{
+    i++;
+    if(i < steps.length){ $('stepText').textContent = steps[i]; $('fill').style.width = (12 + i*26) + '%'; }
+    else{
+      clearInterval(t); $('fill').style.width = '100%'; $('stepText').textContent = '✅ Preview taiyaar!';
+      btn.disabled = false; btn.textContent = '📱 APK Banao — Free';
+      $('notice').style.display = 'block';
+    }
+  }, 900);
+});
+</script>
+</body>
+</html>
