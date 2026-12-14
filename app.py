@@ -30,7 +30,7 @@ INDEX_HTML = r"""<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>ZVXAY APK Maker — Chat. Create. Install.</title>
 <meta name="description" content="Turn a website link, HTML file or ZIP into a real signed Android APK — just chat.">
 <style>
@@ -39,7 +39,7 @@ INDEX_HTML = r"""<!DOCTYPE html>
 html,body{height:100%}body{background:var(--bg);color:var(--ink);height:100svh;overflow:hidden;overscroll-behavior:none}
 button{cursor:pointer;border:none;background:none;font:inherit;color:inherit}
 ::-webkit-scrollbar{width:6px}::-webkit-scrollbar-thumb{background:#ccd3ea;border-radius:99px}
-.app{display:grid;grid-template-columns:272px minmax(0,1fr);height:100svh}
+.app{display:grid;grid-template-columns:272px minmax(0,1fr);height:100svh;height:100dvh;min-height:0}
 /* ambient 3d background */
 .orbs{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0}
 .orb{position:absolute;border-radius:50%;filter:blur(60px);opacity:.45}
@@ -63,8 +63,8 @@ aside{position:relative;z-index:2;background:rgba(255,255,255,.92);border-right:
 .hist .none{color:#98a2c0;font-size:13px;padding:6px 8px}
 .side-foot{color:#98a2c0;font-size:12px;line-height:1.6;padding:8px}
 /* main */
-main{position:relative;z-index:1;display:flex;flex-direction:column;min-width:0}
-.topbar{display:flex;align-items:center;justify-content:space-between;padding:14px 22px}
+main{position:relative;z-index:1;display:flex;flex-direction:column;min-width:0;min-height:0;height:100%}
+.topbar{flex:none;display:flex;align-items:center;justify-content:space-between;padding:14px 22px;background:var(--bg);position:relative;z-index:5}
 .topbar .t{font-weight:800;font-size:15px}
 .pvbtn{display:flex;align-items:center;gap:7px;background:var(--panel);border:1.5px solid var(--line);padding:8px 16px;border-radius:99px;font-weight:800;font-size:13.5px;box-shadow:0 6px 18px rgba(60,70,160,.10);transition:.2s}
 .pvbtn:not(:disabled):hover{transform:translateY(-2px);border-color:var(--vio);color:var(--vio)}
@@ -90,9 +90,6 @@ main{position:relative;z-index:1;display:flex;flex-direction:column;min-width:0}
 .hero h1{font-size:clamp(30px,5vw,44px);letter-spacing:-1.2px;line-height:1.12}
 .hero h1 span{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
 .hero p{color:var(--mut);margin-top:10px;font-size:15.5px;font-weight:550}
-.suggest{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:22px}
-.suggest button{background:var(--panel);border:1.5px solid var(--line);border-radius:16px;padding:13px 18px;font-weight:750;font-size:14px;box-shadow:0 8px 20px rgba(60,70,160,.08);transition:.2s}
-.suggest button:hover{transform:translateY(-3px) rotate(-.5deg);border-color:var(--vio)}
 /* messages */
 .msg{display:flex;gap:11px;animation:fadeUp .45s both;max-width:100%}
 @keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
@@ -130,14 +127,14 @@ main{position:relative;z-index:1;display:flex;flex-direction:column;min-width:0}
 .confetti i{position:absolute;top:-14px;width:9px;height:15px;border-radius:3px;animation:fall linear forwards}
 @keyframes fall{to{transform:translateY(110vh) rotate(720deg);opacity:.7}}
 /* composer */
-.composer{padding:12px 22px 20px;position:relative;z-index:2}
+.composer{flex:none;padding:10px 22px calc(14px + env(safe-area-inset-bottom));position:relative;z-index:5;background:var(--bg)}
 .cwrap{max-width:780px;margin:0 auto}
 .cbox{display:flex;align-items:flex-end;gap:9px;background:var(--panel);border:1.5px solid var(--line);border-radius:24px;padding:9px;box-shadow:var(--shadow);transition:.2s}
 .cbox:focus-within{border-color:var(--vio);box-shadow:0 18px 45px rgba(109,74,255,.18)}
 .cbox.drag{border-color:var(--cyan);background:#f0fbff}
 .attach{width:42px;height:42px;border-radius:14px;background:#f0efff;color:var(--vio);font-size:19px;display:grid;place-items:center;flex:none;transition:.15s}
 .attach:hover{transform:rotate(-8deg) scale(1.08)}
-#input{flex:1;min-width:0;border:none;outline:none;resize:none;font:inherit;font-size:16px;padding:10px 4px;max-height:120px;background:none;color:var(--ink)}
+#input{flex:1;min-width:0;border:none;outline:none;resize:none;font:inherit;font-size:16px;line-height:22px;height:42px;padding:10px 4px;max-height:110px;overflow-y:auto;background:none;color:var(--ink)}
 .send{width:42px;height:42px;border-radius:14px;background:var(--grad);color:#fff;font-size:17px;display:grid;place-items:center;flex:none;box-shadow:0 10px 22px rgba(109,74,255,.35);transition:.15s}
 .send:hover{transform:translateY(-2px) scale(1.05)}
 .hint{text-align:center;color:#98a2c0;font-size:12px;margin-top:9px;font-weight:600}
@@ -156,6 +153,10 @@ main{position:relative;z-index:1;display:flex;flex-direction:column;min-width:0}
 .mcard h3{font-size:19px}.mcard p{color:var(--mut);font-size:13.5px;margin-top:4px}
 .mclose{margin-top:14px;background:var(--ink);color:#fff;padding:11px 26px;border-radius:99px;font-weight:800}
 .menuBtn{display:none}
+.sideClose{display:none!important;place-items:center;width:36px;height:36px;border-radius:11px;background:#f0efff;color:var(--vio);font-size:16px;font-weight:900;flex:none;margin-left:auto}
+.scrim{display:none;position:fixed;inset:0;background:rgba(18,22,45,.38);z-index:39;opacity:0;pointer-events:none;transition:.25s}
+.scrim.on{opacity:1;pointer-events:auto}
+.chip3d,.scene,.phone3d{pointer-events:none}
 @media(max-width:860px){
  .app{grid-template-columns:1fr}
  aside{position:fixed;inset:0 auto 0 0;width:272px;transform:translateX(-105%);transition:.3s;z-index:40;box-shadow:30px 0 60px rgba(0,0,0,.15)}
@@ -163,14 +164,20 @@ main{position:relative;z-index:1;display:flex;flex-direction:column;min-width:0}
  .menuBtn{display:grid;place-items:center;width:38px;height:38px;border-radius:12px;background:#fff;border:1.5px solid var(--line);font-size:17px}
  .chat,.composer{padding-left:14px;padding-right:14px}
  .topbar{padding:12px 14px}
- .hero{padding-top:10px}
- .scene{height:176px}
- .phone3d{width:88px;height:176px;border-radius:22px}
+ .hero{padding:4px 4px 0}
+ .scene{height:128px}
+ .phone3d{width:64px;height:128px;border-radius:18px;padding:5px}
+ .screen{border-radius:14px;gap:4px}.screen .pi{width:32px;height:32px;border-radius:10px;font-size:16px}
+ .screen b{font-size:10px}.screen small{font-size:7px}
+ .hero h1{font-size:27px;margin-top:2px}
+ .hero p{font-size:13.5px;margin-top:6px;line-height:1.45}
+ .chat{padding-bottom:10px}
+ .sideClose{display:grid!important}
+ .scrim{display:block}
  .bubble{max-width:calc(100% - 45px);padding:12px 14px;font-size:14.5px}
- .suggest{gap:8px}.suggest button{padding:11px 13px;font-size:13.5px}
  .orbs{display:none}
  .hint{display:none}
- .composer{padding-bottom:12px}
+ .composer{padding-bottom:calc(10px + env(safe-area-inset-bottom))}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -178,8 +185,9 @@ main{position:relative;z-index:1;display:flex;flex-direction:column;min-width:0}
 <body>
 <div class="orbs"><div class="orb a"></div><div class="orb b"></div><div class="orb c"></div></div>
 <div class="app">
+ <div class="scrim" id="scrim" onclick="closeSide()"></div>
  <aside id="side">
-  <div class="brand"><div class="logo">Z</div><div><b>ZVXAY <span>APK Maker</span></b><small>Chat. Create. Install.</small></div></div>
+  <div class="brand"><div class="logo">Z</div><div><b>ZVXAY <span>APK Maker</span></b><small>Chat. Create. Install.</small></div><button class="sideClose" aria-label="Close history" onclick="closeSide()">✕</button></div>
   <button class="newchat" onclick="newChat()">＋ New app</button>
   <div class="side-lbl">Chat history</div>
   <div class="hist" id="hist"></div>
@@ -187,14 +195,14 @@ main{position:relative;z-index:1;display:flex;flex-direction:column;min-width:0}
  </aside>
  <main>
   <div class="topbar">
-   <div style="display:flex;align-items:center;gap:11px"><button class="menuBtn" onclick="document.getElementById('side').classList.toggle('open')">☰</button><span class="t">✨ Create your app</span></div>
+   <div style="display:flex;align-items:center;gap:11px"><button class="menuBtn" onclick="openSide()">☰</button><span class="t">✨ Create your app</span></div>
    <button class="pvbtn" id="pvBtn" disabled onclick="openPreview()">👁 Preview</button>
   </div>
   <div class="chat" id="chat"><div class="wrap" id="wrap"></div></div>
   <div class="composer"><div class="cwrap">
    <div class="cbox" id="cbox">
     <button class="attach" title="Attach HTML / ZIP / icon" onclick="attachClick()">📎</button>
-    <textarea id="input" rows="1" placeholder="Paste your website link, or attach an HTML / ZIP file…"></textarea>
+    <textarea id="input" rows="1" placeholder="Paste link or attach file…"></textarea>
     <button class="send" onclick="send()">➤</button>
    </div>
    <div class="hint">Drop a file anywhere • Link, HTML or ZIP • up to 50 MB</div>
@@ -225,29 +233,23 @@ function saveHist(title){
 function renderHist(){
   $('#hist').innerHTML=chats.length?chats.map(c=>'<button class="'+(c.id===curId?'on':'')+'" onclick="openHist(\''+c.id+'\')"><span>'+(c.done?'✅ ':'📱 ')+esc(c.title)+'</span><small>'+new Date(c.when).toLocaleDateString()+'</small></button>').join(''):'<div class="none">No apps yet — start below ✨</div>';
 }
+function openSide(){$('#side').classList.add('open');$('#scrim').classList.add('on')}
+function closeSide(){$('#side').classList.remove('open');$('#scrim').classList.remove('on')}
 function openHist(id){
   const c=chats.find(x=>x.id===id); if(!c)return;
   newChat(false); curId=id; renderHist();
-  bot('Welcome back! Last time you made <b>'+esc(c.title)+'</b>'+(c.src?' from <b>'+esc(c.src)+'</b>':'')+'.<br>Send a new link or file and I will build a fresh APK for you 🚀');
-  document.getElementById('side').classList.remove('open');
+  closeSide();
 }
 function hero(){
   wrap.innerHTML='<div class="hero"><div class="scene">'
   +'<div class="chip3d c1">🌐 Website → App</div><div class="chip3d c2">📦 ZIP → App</div><div class="chip3d c3">⚡ Ready in ~1 min</div>'
   +'<div class="phone3d"><div class="screen"><div class="pi" id="heroIcon">Z</div><b id="heroName">Your App</b><small>ZVXAY APK MAKER</small></div></div></div>'
   +'<h1>Turn anything into<br>an <span>Android app</span></h1>'
-  +'<p>Send a website link, an HTML file or a ZIP — I will build a real signed APK for you, right here in chat.</p>'
-  +'<div class="suggest"><button onclick="quick(\'link\')">🔗 I have a website link</button>'
-  +'<button onclick="quick(\'html\')">📄 Upload HTML file</button>'
-  +'<button onclick="quick(\'zip\')">🗂️ Upload ZIP source</button></div></div>';
+  +'<p>Send a website link, an HTML file or a ZIP — I will build a real signed APK for you, right here in chat.</p></div>';
 }
 function newChat(save=true){
   S=freshState(); curId='c'+Date.now(); hero(); renderHist(); updatePreviewBtn();
-  document.getElementById('side').classList.remove('open'); input.focus();
-}
-function quick(k){
-  if(k==='link'){input.value='';input.placeholder='Paste your website link here… e.g. example.com';input.focus()}
-  else pickFile(k);
+  closeSide(); input.focus();
 }
 function attachClick(){const f=$('#file');f.accept='';f.dataset.kind='';f.click()}
 function pickFile(kind){
@@ -418,7 +420,7 @@ function handleFile(f,forceKind){
 $('#file').addEventListener('change',e=>{handleFile(e.target.files[0],e.target.dataset.kind);e.target.value=''});
 async function send(){
   const text=input.value.trim(); if(!text||S.stage==='building')return;
-  input.value=''; input.style.height='auto';
+  input.value=''; input.style.height='42px';
   if(S.stage==='name')return setName(text);
   if(S.stage==='source'||S.stage==='done'){
     let url=text.replace(/\s+/g,'');
@@ -431,7 +433,7 @@ async function send(){
   return botSay('✨ Ready when you are — tap <b>👁 Preview</b> to see your app, or <b>🚀 Build my APK</b> to create it.');
 }
 input.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send()}});
-input.addEventListener('input',()=>{input.style.height='auto';input.style.height=Math.min(120,input.scrollHeight)+'px'});
+input.addEventListener('input',()=>{input.style.height='auto';input.style.height=Math.max(42,Math.min(110,input.scrollHeight))+'px'});
 const cbox=$('#cbox');
 ['dragover','dragenter'].forEach(ev=>document.addEventListener(ev,e=>{e.preventDefault();cbox.classList.add('drag')}));
 ['dragleave','drop'].forEach(ev=>document.addEventListener(ev,e=>{e.preventDefault();cbox.classList.remove('drag')}));
