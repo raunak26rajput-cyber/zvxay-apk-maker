@@ -140,11 +140,7 @@ main{display:flex;flex-direction:column;min-height:0;min-width:0}
 .modal.open{display:grid}
 .phone{width:min(300px,86vw);height:min(580px,82dvh);background:#0b1020;border-radius:40px;padding:11px;box-shadow:0 34px 70px rgba(0,0,0,.45);animation:pop .4s cubic-bezier(.2,.9,.3,1.3) both}
 .screen{height:100%;border-radius:31px;overflow:hidden;background:#fff;display:flex;flex-direction:column}
-.splash{flex:none;padding:32px 16px 20px;text-align:center;color:#fff;background:var(--grad)}
-.splash img,.splash .ph{width:72px;height:72px;border-radius:19px;margin:0 auto 11px;object-fit:cover;background:rgba(255,255,255,.92);color:#6d4aff;display:grid;place-items:center;font-size:32px;font-weight:900;box-shadow:0 12px 24px rgba(0,0,0,.2)}
-.splash b{font-size:19px;display:block;overflow-wrap:anywhere}
-.splash small{opacity:.85;font-weight:600}
-.screen iframe{flex:1;width:100%;border:0;background:#fff}
+.screen iframe{flex:1;width:100%;height:100%;border:0;background:#fff}
 .screen .empty{flex:1;display:grid;place-items:center;color:var(--mut);font-size:13px;padding:20px;text-align:center}
 #closePrev{margin-top:14px;background:#fff;border-radius:99px;padding:10px 22px;font-weight:800}
 .prev-col{display:flex;flex-direction:column;align-items:center}
@@ -223,7 +219,6 @@ main{display:flex;flex-direction:column;min-height:0;min-width:0}
 </div>
 <div class="modal" id="prevModal"><div class="prev-col">
  <div class="phone"><div class="screen">
-  <div class="splash" id="splash"><div class="ph" id="prevIcon">Z</div><b id="prevName">Your App</b><small>ZVXAY APK MAKER</small></div>
   <div class="empty" id="prevEmpty">Your app screen will appear here</div>
   <iframe id="prevFrame" style="display:none" sandbox="allow-scripts allow-same-origin"></iframe>
  </div></div>
@@ -306,12 +301,7 @@ $('newBtn').onclick=()=>{if(S.busy)return;S=fresh();wrap.querySelectorAll('.msg'
  $('hero').style.display='';step('Send a link, HTML or ZIP');input.placeholder='Paste link or attach file…';
  closeSide();renderHist();toast('✨ New app started')};
 /* preview */
-function syncPreview(){$('prevName').textContent=S.name||'Your App';
- $('splash').style.background='linear-gradient(145deg,'+S.color+',#06b6d4)';
- const ic=$('prevIcon');
- if(S.iconURL&&ic.tagName!=='IMG')ic.outerHTML='<img id="prevIcon" src="'+S.iconURL+'" alt="">';
- else if(!S.iconURL&&ic.tagName==='IMG')ic.outerHTML='<div class="ph" id="prevIcon">'+esc((S.name||'Z')[0].toUpperCase())+'</div>';
- else if(!S.iconURL)ic.textContent=(S.name||'Z')[0].toUpperCase();
+function syncPreview(){
  const fr=$('prevFrame'),em=$('prevEmpty');
  if(S.kind==='url'&&S.url){fr.src=S.url;fr.style.display='';em.style.display='none'}
  else if(S.kind==='html'&&S.file){fr.src=URL.createObjectURL(S.file);fr.style.display='';em.style.display='none'}
