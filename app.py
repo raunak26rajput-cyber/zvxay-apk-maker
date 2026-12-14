@@ -36,21 +36,21 @@ INDEX_HTML = r"""<!DOCTYPE html>
 <style>
 :root{--bg:#f6f7fb;--panel:#ffffff;--ink:#141a2e;--mut:#6b7590;--line:#e6e9f4;--vio:#6d4aff;--cyan:#00b8d9;--pink:#ff5c9e;--grad:linear-gradient(135deg,#6d4aff,#00b8d9);--shadow:0 18px 45px rgba(60,70,160,.14)}
 *{margin:0;padding:0;box-sizing:border-box;font-family:Inter,'Segoe UI',system-ui,-apple-system,sans-serif}
-body{background:var(--bg);color:var(--ink);height:100dvh;overflow:hidden}
+html,body{height:100%}body{background:var(--bg);color:var(--ink);height:100svh;overflow:hidden;overscroll-behavior:none}
 button{cursor:pointer;border:none;background:none;font:inherit;color:inherit}
 ::-webkit-scrollbar{width:6px}::-webkit-scrollbar-thumb{background:#ccd3ea;border-radius:99px}
-.app{display:grid;grid-template-columns:272px 1fr;height:100dvh}
+.app{display:grid;grid-template-columns:272px minmax(0,1fr);height:100svh}
 /* ambient 3d background */
 .orbs{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0}
-.orb{position:absolute;border-radius:50%;filter:blur(70px);opacity:.5;animation:drift 16s ease-in-out infinite alternate}
+.orb{position:absolute;border-radius:50%;filter:blur(60px);opacity:.45}
 .orb.a{width:480px;height:480px;background:#c9b8ff;top:-160px;right:-80px}
 .orb.b{width:420px;height:420px;background:#a8ecff;bottom:-180px;left:220px;animation-delay:-6s}
 .orb.c{width:300px;height:300px;background:#ffd3e6;top:40%;left:-120px;animation-delay:-11s}
 @keyframes drift{from{transform:translate(0,0) scale(1)}to{transform:translate(-60px,50px) scale(1.15)}}
 /* sidebar */
-aside{position:relative;z-index:2;background:rgba(255,255,255,.78);backdrop-filter:blur(18px);border-right:1px solid var(--line);padding:18px 14px;display:flex;flex-direction:column;gap:8px}
+aside{position:relative;z-index:2;background:rgba(255,255,255,.92);border-right:1px solid var(--line);padding:18px 14px;display:flex;flex-direction:column;gap:8px}
 .brand{display:flex;align-items:center;gap:11px;padding:2px 6px 14px}
-.logo{width:42px;height:42px;border-radius:13px;background:var(--grad);display:grid;place-items:center;color:#fff;font-weight:900;font-size:19px;box-shadow:0 10px 24px rgba(109,74,255,.35);transform:perspective(300px) rotateX(8deg) rotateY(-10deg);animation:logofloat 4s ease-in-out infinite}
+.logo{flex:none;width:42px;height:42px;border-radius:13px;background:var(--grad);display:grid;place-items:center;color:#fff;font-weight:900;font-size:19px;box-shadow:0 10px 24px rgba(109,74,255,.35);transform:perspective(300px) rotateX(8deg) rotateY(-10deg);}
 @keyframes logofloat{0%,100%{transform:perspective(300px) rotateX(8deg) rotateY(-10deg) translateY(0)}50%{transform:perspective(300px) rotateX(-4deg) rotateY(8deg) translateY(-4px)}}
 .brand b{font-size:17px;letter-spacing:-.3px}.brand b span{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
 .brand small{display:block;color:var(--mut);font-size:11.5px;font-weight:600}
@@ -58,7 +58,7 @@ aside{position:relative;z-index:2;background:rgba(255,255,255,.78);backdrop-filt
 .newchat:hover{transform:translateY(-2px)}
 .side-lbl{font-size:11px;letter-spacing:1.6px;color:#98a2c0;text-transform:uppercase;margin:14px 8px 4px;font-weight:800}
 .hist{display:flex;flex-direction:column;gap:4px;overflow:auto;flex:1}
-.hist button{text-align:left;padding:10px 12px;border-radius:12px;font-size:13.5px;font-weight:600;color:#39415e;display:flex;justify-content:space-between;gap:8px;transition:.15s}
+.hist button{min-width:0;text-align:left;padding:10px 12px;border-radius:12px;font-size:13.5px;font-weight:600;color:#39415e;display:flex;justify-content:space-between;gap:8px;transition:.15s}
 .hist button:hover{background:#eef0fa}.hist button.on{background:#e9e4ff;color:var(--vio)}
 .hist .none{color:#98a2c0;font-size:13px;padding:6px 8px}
 .side-foot{color:#98a2c0;font-size:12px;line-height:1.6;padding:8px}
@@ -69,24 +69,24 @@ main{position:relative;z-index:1;display:flex;flex-direction:column;min-width:0}
 .pvbtn{display:flex;align-items:center;gap:7px;background:var(--panel);border:1.5px solid var(--line);padding:8px 16px;border-radius:99px;font-weight:800;font-size:13.5px;box-shadow:0 6px 18px rgba(60,70,160,.10);transition:.2s}
 .pvbtn:not(:disabled):hover{transform:translateY(-2px);border-color:var(--vio);color:var(--vio)}
 .pvbtn:disabled{opacity:.45;cursor:not-allowed}
-.chat{flex:1;overflow:auto;padding:6px 22px 20px;scroll-behavior:smooth}
+.chat{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;padding:6px 22px 20px;-webkit-overflow-scrolling:touch}
 .wrap{max-width:780px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
 /* hero */
 .hero{text-align:center;padding:26px 10px 6px;animation:fadeUp .7s both}
-.scene{height:210px;display:grid;place-items:center;perspective:900px}
-.phone3d{width:104px;height:208px;border-radius:26px;background:linear-gradient(160deg,#1b2242,#0d1230);padding:7px;box-shadow:0 34px 60px rgba(40,50,140,.35),inset 0 0 0 2px #39406e;transform-style:preserve-3d;animation:phoneFloat 6s ease-in-out infinite;position:relative}
-@keyframes phoneFloat{0%,100%{transform:rotateY(-16deg) rotateX(6deg) translateY(0)}50%{transform:rotateY(14deg) rotateX(-4deg) translateY(-14px)}}
+.scene{position:relative;height:210px;display:grid;place-items:center;perspective:900px;max-width:640px;margin:0 auto}
+.phone3d{width:104px;height:208px;border-radius:26px;background:linear-gradient(160deg,#1b2242,#0d1230);padding:7px;box-shadow:0 34px 60px rgba(40,50,140,.35),inset 0 0 0 2px #39406e;transform-style:preserve-3d;animation:phoneFloat 7s ease-in-out infinite;position:relative;will-change:transform}
+@keyframes phoneFloat{0%,100%{transform:rotateY(-10deg) rotateX(4deg) translateY(0)}50%{transform:rotateY(9deg) rotateX(-3deg) translateY(-9px)}}
 .screen{height:100%;border-radius:20px;background:linear-gradient(165deg,#7b5cff,#00b8d9 70%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:#fff;overflow:hidden;position:relative}
-.screen::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.35) 48%,transparent 62%);animation:shine 3.4s infinite}
+.screen::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.28) 50%,transparent 65%);pointer-events:none}
 @keyframes shine{from{transform:translateX(-120%)}to{transform:translateX(120%)}}
 .screen .pi{width:46px;height:46px;border-radius:14px;background:rgba(255,255,255,.92);display:grid;place-items:center;font-size:22px;color:var(--vio);font-weight:900;overflow:hidden}
 .screen .pi img{width:100%;height:100%;object-fit:cover}
 .screen b{font-size:13px;max-width:84px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .screen small{font-size:9.5px;opacity:.85;font-weight:700;letter-spacing:1px}
 .chip3d{position:absolute;background:#fff;border-radius:14px;padding:8px 12px;font-size:12px;font-weight:800;box-shadow:var(--shadow);animation:chipFloat 5s ease-in-out infinite;white-space:nowrap}
-.chip3d.c1{left:calc(50% - 215px);top:38px}.chip3d.c2{right:calc(50% - 215px);top:78px;animation-delay:-1.6s}.chip3d.c3{left:calc(50% - 195px);bottom:26px;animation-delay:-3s}
+.chip3d.c1{left:6px;top:34px}.chip3d.c2{right:6px;top:74px;animation-delay:-1.6s}.chip3d.c3{left:26px;bottom:22px;animation-delay:-3s}
 @keyframes chipFloat{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-12px) rotate(2deg)}}
-@media(max-width:640px){.chip3d{display:none}}
+@media(max-width:900px){.chip3d{display:none}}
 .hero h1{font-size:clamp(30px,5vw,44px);letter-spacing:-1.2px;line-height:1.12}
 .hero h1 span{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
 .hero p{color:var(--mut);margin-top:10px;font-size:15.5px;font-weight:550}
@@ -99,10 +99,10 @@ main{position:relative;z-index:1;display:flex;flex-direction:column;min-width:0}
 .msg.me{flex-direction:row-reverse}
 .av{width:34px;height:34px;border-radius:11px;flex:none;display:grid;place-items:center;font-weight:900;font-size:14px;color:#fff;background:var(--grad);box-shadow:0 8px 18px rgba(109,74,255,.3)}
 .msg.me .av{background:var(--ink)}
-.bubble{background:var(--panel);border:1px solid var(--line);border-radius:20px;border-top-left-radius:6px;padding:14px 17px;font-size:15px;line-height:1.55;box-shadow:0 10px 26px rgba(60,70,160,.07);max-width:86%;overflow-wrap:anywhere}
+.bubble{min-width:0;background:var(--panel);border:1px solid var(--line);border-radius:20px;border-top-left-radius:6px;padding:14px 17px;font-size:15px;line-height:1.55;box-shadow:0 10px 26px rgba(60,70,160,.07);max-width:86%;overflow-wrap:anywhere}
 .msg.me .bubble{background:var(--ink);color:#fff;border:none;border-radius:20px;border-top-right-radius:6px}
 .bubble img.att{max-width:180px;border-radius:14px;display:block}
-.filecard{display:flex;align-items:center;gap:12px}
+.filecard{display:flex;align-items:center;gap:12px;min-width:0}.filecard b{overflow-wrap:anywhere}
 .filecard .fi{width:44px;height:44px;border-radius:13px;background:#efeaff;display:grid;place-items:center;font-size:20px;flex:none}
 .filecard small{display:block;opacity:.65;font-size:12px}
 .opts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
@@ -116,7 +116,7 @@ main{position:relative;z-index:1;display:flex;flex-direction:column;min-width:0}
 .typing i{width:8px;height:8px;border-radius:50%;background:var(--vio);animation:tb 1.1s infinite}
 .typing i:nth-child(2){animation-delay:.15s;background:var(--cyan)}.typing i:nth-child(3){animation-delay:.3s;background:var(--pink)}
 @keyframes tb{0%,100%{transform:translateY(0);opacity:.5}50%{transform:translateY(-6px);opacity:1}}
-.steps{display:flex;flex-direction:column;gap:9px;margin-top:6px;min-width:250px}
+.steps{display:flex;flex-direction:column;gap:9px;margin-top:6px;min-width:min(250px,62vw)}
 .step{display:flex;align-items:center;gap:11px;font-size:14px;font-weight:650;color:#9aa3bf;transition:.3s}
 .step .dot{width:24px;height:24px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-size:12px;flex:none;background:#fff}
 .step.doing{color:var(--ink)}.step.doing .dot{border-color:var(--vio);border-top-color:transparent;animation:spin .7s linear infinite}
@@ -137,21 +137,21 @@ main{position:relative;z-index:1;display:flex;flex-direction:column;min-width:0}
 .cbox.drag{border-color:var(--cyan);background:#f0fbff}
 .attach{width:42px;height:42px;border-radius:14px;background:#f0efff;color:var(--vio);font-size:19px;display:grid;place-items:center;flex:none;transition:.15s}
 .attach:hover{transform:rotate(-8deg) scale(1.08)}
-#input{flex:1;border:none;outline:none;resize:none;font:inherit;font-size:15.5px;padding:10px 4px;max-height:120px;background:none;color:var(--ink)}
+#input{flex:1;min-width:0;border:none;outline:none;resize:none;font:inherit;font-size:16px;padding:10px 4px;max-height:120px;background:none;color:var(--ink)}
 .send{width:42px;height:42px;border-radius:14px;background:var(--grad);color:#fff;font-size:17px;display:grid;place-items:center;flex:none;box-shadow:0 10px 22px rgba(109,74,255,.35);transition:.15s}
 .send:hover{transform:translateY(-2px) scale(1.05)}
 .hint{text-align:center;color:#98a2c0;font-size:12px;margin-top:9px;font-weight:600}
 /* preview modal */
-.modal{position:fixed;inset:0;background:rgba(18,22,45,.55);backdrop-filter:blur(8px);z-index:50;display:none;place-items:center;padding:20px}
+.modal{position:fixed;inset:0;background:rgba(18,22,45,.55);z-index:50;display:none;place-items:center;padding:20px}
 .modal.open{display:grid}
 .mcard{background:#fff;border-radius:28px;padding:26px;text-align:center;box-shadow:0 40px 90px rgba(0,0,0,.35);animation:pop .4s cubic-bezier(.2,1.4,.4,1) both;max-height:94dvh;overflow:auto}
 @keyframes pop{from{opacity:0;transform:scale(.85) translateY(24px)}to{opacity:1;transform:none}}
-.mphone{width:230px;height:470px;margin:14px auto;border-radius:38px;background:#10142c;padding:9px;box-shadow:0 30px 60px rgba(20,26,70,.4);transform:perspective(900px) rotateY(-7deg);transition:transform .5s}
-.mphone:hover{transform:perspective(900px) rotateY(5deg)}
+.mphone{width:min(230px,72vw);height:min(470px,60svh);margin:14px auto;border-radius:38px;background:#10142c;padding:9px;box-shadow:0 30px 60px rgba(20,26,70,.4);transform:perspective(900px) rotateY(-7deg);transition:transform .5s}
+@media(hover:hover){.mphone:hover{transform:perspective(900px) rotateY(5deg)}}
 .mscreen{height:100%;border-radius:30px;overflow:hidden;background:#fff;position:relative}
 .mscreen iframe{width:100%;height:100%;border:none}
 .splashprev{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:#fff}
-.splashprev .pi{width:84px;height:84px;border-radius:24px;background:rgba(255,255,255,.94);display:grid;place-items:center;font-size:38px;color:var(--vio);font-weight:900;overflow:hidden;box-shadow:0 18px 36px rgba(0,0,0,.25);animation:logofloat 4s ease-in-out infinite}
+.splashprev .pi{width:84px;height:84px;border-radius:24px;background:rgba(255,255,255,.94);display:grid;place-items:center;font-size:38px;color:var(--vio);font-weight:900;overflow:hidden;box-shadow:0 18px 36px rgba(0,0,0,.25);}
 .splashprev .pi img{width:100%;height:100%;object-fit:cover}
 .mcard h3{font-size:19px}.mcard p{color:var(--mut);font-size:13.5px;margin-top:4px}
 .mclose{margin-top:14px;background:var(--ink);color:#fff;padding:11px 26px;border-radius:99px;font-weight:800}
@@ -162,7 +162,17 @@ main{position:relative;z-index:1;display:flex;flex-direction:column;min-width:0}
  aside.open{transform:none}
  .menuBtn{display:grid;place-items:center;width:38px;height:38px;border-radius:12px;background:#fff;border:1.5px solid var(--line);font-size:17px}
  .chat,.composer{padding-left:14px;padding-right:14px}
+ .topbar{padding:12px 14px}
+ .hero{padding-top:10px}
+ .scene{height:176px}
+ .phone3d{width:88px;height:176px;border-radius:22px}
+ .bubble{max-width:calc(100% - 45px);padding:12px 14px;font-size:14.5px}
+ .suggest{gap:8px}.suggest button{padding:11px 13px;font-size:13.5px}
+ .orbs{display:none}
+ .hint{display:none}
+ .composer{padding-bottom:12px}
 }
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
@@ -183,7 +193,7 @@ main{position:relative;z-index:1;display:flex;flex-direction:column;min-width:0}
   <div class="chat" id="chat"><div class="wrap" id="wrap"></div></div>
   <div class="composer"><div class="cwrap">
    <div class="cbox" id="cbox">
-    <button class="attach" title="Attach HTML / ZIP / icon" onclick="document.getElementById('file').click()">📎</button>
+    <button class="attach" title="Attach HTML / ZIP / icon" onclick="attachClick()">📎</button>
     <textarea id="input" rows="1" placeholder="Paste your website link, or attach an HTML / ZIP file…"></textarea>
     <button class="send" onclick="send()">➤</button>
    </div>
@@ -202,7 +212,7 @@ main{position:relative;z-index:1;display:flex;flex-direction:column;min-width:0}
 </div>
 <script>
 const $=s=>document.querySelector(s), wrap=$('#wrap'), chatEl=$('#chat'), input=$('#input');
-let S=null, chats=JSON.parse(localStorage.getItem('zvxay_chats')||'[]'), curId=null;
+let S=null, chats=[]; try{chats=JSON.parse(localStorage.getItem('zvxay_chats')||'[]')}catch(e){chats=[]} let curId=null;
 const COLORS=['#6d4aff','#00b8d9','#ff5c9e','#ff8a00','#0a9d58','#141a2e'];
 function freshState(){return{stage:'source',kind:null,url:null,file:null,fileName:null,icon:null,iconURL:null,name:null,version:'1.0',color:COLORS[0],jobId:null,done:false}}
 function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
@@ -239,6 +249,7 @@ function quick(k){
   if(k==='link'){input.value='';input.placeholder='Paste your website link here… e.g. example.com';input.focus()}
   else pickFile(k);
 }
+function attachClick(){const f=$('#file');f.accept='';f.dataset.kind='';f.click()}
 function pickFile(kind){
   const f=$('#file');
   f.accept=kind==='html'?'.html,.htm':kind==='zip'?'.zip':'image/png,image/jpeg,image/webp';
@@ -246,7 +257,7 @@ function pickFile(kind){
 }
 function msg(html,me=false){
   const d=document.createElement('div'); d.className='msg'+(me?' me':'');
-  d.innerHTML='<div class="av">'+(me?'You':'Z')+'</div><div class="bubble">'+html+'</div>';
+  d.innerHTML='<div class="av">'+(me?'👤':'Z')+'</div><div class="bubble">'+html+'</div>';
   wrap.appendChild(d); scroll(); return d.querySelector('.bubble');
 }
 function bot(html){return msg(html)}
@@ -265,6 +276,7 @@ function syncHero(){
 }
 /* ---------- flow ---------- */
 async function setSource(kind,data,fileObj){
+  if(S.stage==='done'){const keep=S;S=freshState()}
   S.kind=kind;
   if(kind==='web'){S.url=data;me('🔗 '+esc(data))}
   else{S.file=fileObj;S.fileName=fileObj.name;
@@ -290,7 +302,7 @@ function nameSuggestion(){
 async function askName(){
   S.stage='name'; const sug=nameSuggestion();
   const b=await botSay('Love it! 😍 Now, what should your app be <b>called</b>?<br><span style="color:var(--mut);font-size:13.5px">Type a name below, or tap a suggestion.</span>');
-  b.innerHTML+='<div class="opts"><button class="primary" onclick="setName(\''+esc(sug).replace(/'/g,"\\'")+'\')">'+esc(sug)+'</button><button onclick="setName(\''+esc(sug)+' App\')">'+esc(sug)+' App</button></div>';
+  b.innerHTML+='<div class="opts"><button class="primary" onclick="setName(decodeURIComponent(\''+encodeURIComponent(sug)+'\'))">'+esc(sug)+'</button><button onclick="setName(decodeURIComponent(\''+encodeURIComponent(sug+' App')+'\'))">'+esc(sug)+' App</button></div>';
   input.placeholder='Type your app name…'; input.focus();
 }
 async function setName(name){
@@ -395,7 +407,7 @@ function confetti(){
 }
 /* ---------- input handling ---------- */
 function handleFile(f,forceKind){
-  if(!f)return;
+  if(!f||S.stage==='building')return;
   const name=f.name.toLowerCase();
   if(forceKind==='icon'||/^image\//.test(f.type)){ if(S.stage==='icon'||forceKind==='icon')return setIcon(f); }
   if(f.size>50*1024*1024){bot('😢 That file is larger than <b>50 MB</b> — please remove heavy files and try again.');return}
@@ -405,7 +417,7 @@ function handleFile(f,forceKind){
 }
 $('#file').addEventListener('change',e=>{handleFile(e.target.files[0],e.target.dataset.kind);e.target.value=''});
 async function send(){
-  const text=input.value.trim(); if(!text)return;
+  const text=input.value.trim(); if(!text||S.stage==='building')return;
   input.value=''; input.style.height='auto';
   if(S.stage==='name')return setName(text);
   if(S.stage==='source'||S.stage==='done'){
