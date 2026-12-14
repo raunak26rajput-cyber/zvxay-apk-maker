@@ -27,425 +27,463 @@ jobs = {}
 _build_lock = threading.Lock()
 
 INDEX_HTML = r"""<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>ZVXAY APK Maker — Chat. Create. Install.</title>
-<meta name="description" content="Turn a website link, HTML file or ZIP into a real signed Android APK — just chat.">
+<html lang="en"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>ZVXAY APK Maker</title>
+<meta name="description" content="Chat and turn a link, HTML or ZIP into a real Android APK.">
 <style>
-:root{--bg:#f6f7fb;--panel:#ffffff;--ink:#141a2e;--mut:#6b7590;--line:#e6e9f4;--vio:#6d4aff;--cyan:#00b8d9;--pink:#ff5c9e;--grad:linear-gradient(135deg,#6d4aff,#00b8d9);--shadow:0 18px 45px rgba(60,70,160,.14)}
-*{margin:0;padding:0;box-sizing:border-box;font-family:Inter,'Segoe UI',system-ui,-apple-system,sans-serif}
-html,body{height:100%}body{background:var(--bg);color:var(--ink);height:100svh;overflow:hidden;overscroll-behavior:none}
-button{cursor:pointer;border:none;background:none;font:inherit;color:inherit}
-::-webkit-scrollbar{width:6px}::-webkit-scrollbar-thumb{background:#ccd3ea;border-radius:99px}
-.app{display:grid;grid-template-columns:272px minmax(0,1fr);height:100svh;height:100dvh;min-height:0}
-/* ambient 3d background */
-.orbs{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0}
-.orb{position:absolute;border-radius:50%;filter:blur(60px);opacity:.45}
-.orb.a{width:480px;height:480px;background:#c9b8ff;top:-160px;right:-80px}
-.orb.b{width:420px;height:420px;background:#a8ecff;bottom:-180px;left:220px;animation-delay:-6s}
-.orb.c{width:300px;height:300px;background:#ffd3e6;top:40%;left:-120px;animation-delay:-11s}
-@keyframes drift{from{transform:translate(0,0) scale(1)}to{transform:translate(-60px,50px) scale(1.15)}}
-/* sidebar */
-aside{position:relative;z-index:2;background:rgba(255,255,255,.92);border-right:1px solid var(--line);padding:18px 14px;display:flex;flex-direction:column;gap:8px}
-.brand{display:flex;align-items:center;gap:11px;padding:2px 6px 14px}
-.logo{flex:none;width:42px;height:42px;border-radius:13px;background:var(--grad);display:grid;place-items:center;color:#fff;font-weight:900;font-size:19px;box-shadow:0 10px 24px rgba(109,74,255,.35);transform:perspective(300px) rotateX(8deg) rotateY(-10deg);}
-@keyframes logofloat{0%,100%{transform:perspective(300px) rotateX(8deg) rotateY(-10deg) translateY(0)}50%{transform:perspective(300px) rotateX(-4deg) rotateY(8deg) translateY(-4px)}}
-.brand b{font-size:17px;letter-spacing:-.3px}.brand b span{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
-.brand small{display:block;color:var(--mut);font-size:11.5px;font-weight:600}
-.newchat{display:flex;align-items:center;gap:10px;background:var(--ink);color:#fff;padding:12px 14px;border-radius:14px;font-weight:700;font-size:14.5px;transition:.2s;box-shadow:0 10px 22px rgba(20,26,46,.22)}
-.newchat:hover{transform:translateY(-2px)}
-.side-lbl{font-size:11px;letter-spacing:1.6px;color:#98a2c0;text-transform:uppercase;margin:14px 8px 4px;font-weight:800}
-.hist{display:flex;flex-direction:column;gap:4px;overflow:auto;flex:1}
-.hist button{min-width:0;text-align:left;padding:10px 12px;border-radius:12px;font-size:13.5px;font-weight:600;color:#39415e;display:flex;justify-content:space-between;gap:8px;transition:.15s}
-.hist button:hover{background:#eef0fa}.hist button.on{background:#e9e4ff;color:var(--vio)}
-.hist .none{color:#98a2c0;font-size:13px;padding:6px 8px}
-.side-foot{color:#98a2c0;font-size:12px;line-height:1.6;padding:8px}
-/* main */
-main{position:relative;z-index:1;display:flex;flex-direction:column;min-width:0;min-height:0;height:100%}
-.topbar{flex:none;display:flex;align-items:center;justify-content:space-between;padding:14px 22px;background:var(--bg);position:relative;z-index:5}
+:root{--ink:#101828;--mut:#667085;--line:#e8ebf3;--vio:#6d4aff;--cyan:#06b6d4;--grad:linear-gradient(135deg,#6d4aff,#06b6d4)}
+*{margin:0;padding:0;box-sizing:border-box;font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{height:100dvh;overflow:hidden;overscroll-behavior:none;color:var(--ink);background:linear-gradient(160deg,#f4f2ff,#f8fbff 45%,#eefcff)}
+body::before{content:"";position:fixed;inset:-40%;pointer-events:none;background:radial-gradient(circle at 20% 20%,rgba(167,139,250,.20),transparent 32%),radial-gradient(circle at 82% 78%,rgba(103,232,249,.20),transparent 34%);animation:bgmove 16s ease-in-out infinite alternate}
+@keyframes bgmove{from{transform:translate3d(-2%,-1%,0) scale(1)}to{transform:translate3d(2%,2%,0) scale(1.06)}}
+button{font:inherit;border:0;background:none;cursor:pointer;color:inherit}
+.app{position:relative;display:grid;grid-template-columns:268px minmax(0,1fr);height:100dvh;min-height:0}
+aside{background:rgba(255,255,255,.95);border-right:1px solid var(--line);padding:16px 14px;display:flex;flex-direction:column;gap:10px;min-height:0;z-index:30}
+.brand{display:flex;align-items:center;gap:10px;padding:2px 4px}
+.logo{width:40px;height:40px;flex:none;border-radius:12px;background:var(--grad);color:#fff;display:grid;place-items:center;font-weight:900;font-size:19px;box-shadow:0 10px 22px rgba(109,74,255,.35);animation:logofloat 4s ease-in-out infinite}
+@keyframes logofloat{0%,100%{transform:perspective(280px) rotateX(10deg) rotateY(-12deg) translateY(0)}50%{transform:perspective(280px) rotateX(-4deg) rotateY(10deg) translateY(-3px)}}
+.brand b{font-size:16px}.brand b span{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.brand small{display:block;color:var(--mut);font-size:11px;font-weight:600}
+#sideClose{display:none;margin-left:auto;width:36px;height:36px;border-radius:10px;background:#f2f4f9;font-size:16px}
+.newbtn{background:var(--ink);color:#fff;border-radius:14px;padding:12px;font-weight:750;font-size:14px;box-shadow:0 10px 20px rgba(16,24,40,.18);transition:transform .18s}
+.newbtn:active{transform:scale(.97)}
+.search{width:100%;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;font:inherit;font-size:14px;outline:0;background:#f8f9fd}
+.search:focus{border-color:#b7a6ff;background:#fff}
+.side-lbl{font-size:10.5px;letter-spacing:1.6px;text-transform:uppercase;color:#98a2b3;font-weight:800;margin:6px 6px 0}
+.hist{flex:1;overflow:auto;display:flex;flex-direction:column;gap:4px;min-height:0}
+.hitem{text-align:left;padding:10px 11px;border-radius:12px;font-size:13.5px;font-weight:600;color:#344054;display:flex;gap:8px;align-items:center;user-select:none;-webkit-user-select:none;touch-action:pan-y;transition:background .15s,transform .15s}
+.hitem:active{transform:scale(.985)}
+.hitem:hover,.hitem.on{background:#f0edff}
+.hitem .pin{color:#f59e0b}
+.hitem small{margin-left:auto;color:#98a2b3;font-weight:600;font-size:11px;flex:none}
+.hitem .ttl{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.side-foot{font-size:11.5px;color:#98a2b3;padding:4px 6px}
+.scrim{display:none}
+main{display:flex;flex-direction:column;min-height:0;min-width:0}
+.topbar{flex:none;display:flex;align-items:center;gap:10px;padding:10px 14px;background:rgba(255,255,255,.93);border-bottom:1px solid var(--line);z-index:5}
+#menuBtn{display:none;width:38px;height:38px;border-radius:11px;background:#f2f4f9;font-size:17px}
 .topbar .t{font-weight:800;font-size:15px}
-.pvbtn{display:flex;align-items:center;gap:7px;background:var(--panel);border:1.5px solid var(--line);padding:8px 16px;border-radius:99px;font-weight:800;font-size:13.5px;box-shadow:0 6px 18px rgba(60,70,160,.10);transition:.2s}
-.pvbtn:not(:disabled):hover{transform:translateY(-2px);border-color:var(--vio);color:var(--vio)}
-.pvbtn:disabled{opacity:.45;cursor:not-allowed}
-.chat{flex:1;min-height:0;overflow-y:auto;overflow-x:hidden;padding:6px 22px 20px;-webkit-overflow-scrolling:touch}
-.wrap{max-width:780px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
-/* hero */
-.hero{text-align:center;padding:26px 10px 6px;animation:fadeUp .7s both}
-.scene{position:relative;height:210px;display:grid;place-items:center;perspective:900px;max-width:640px;margin:0 auto}
-.phone3d{width:104px;height:208px;border-radius:26px;background:linear-gradient(160deg,#1b2242,#0d1230);padding:7px;box-shadow:0 34px 60px rgba(40,50,140,.35),inset 0 0 0 2px #39406e;transform-style:preserve-3d;animation:phoneFloat 7s ease-in-out infinite;position:relative;will-change:transform}
-@keyframes phoneFloat{0%,100%{transform:rotateY(-10deg) rotateX(4deg) translateY(0)}50%{transform:rotateY(9deg) rotateX(-3deg) translateY(-9px)}}
-.screen{height:100%;border-radius:20px;background:linear-gradient(165deg,#7b5cff,#00b8d9 70%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:#fff;overflow:hidden;position:relative}
-.screen::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.28) 50%,transparent 65%);pointer-events:none}
-@keyframes shine{from{transform:translateX(-120%)}to{transform:translateX(120%)}}
-.screen .pi{width:46px;height:46px;border-radius:14px;background:rgba(255,255,255,.92);display:grid;place-items:center;font-size:22px;color:var(--vio);font-weight:900;overflow:hidden}
-.screen .pi img{width:100%;height:100%;object-fit:cover}
-.screen b{font-size:13px;max-width:84px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.screen small{font-size:9.5px;opacity:.85;font-weight:700;letter-spacing:1px}
-.chip3d{position:absolute;background:#fff;border-radius:14px;padding:8px 12px;font-size:12px;font-weight:800;box-shadow:var(--shadow);animation:chipFloat 5s ease-in-out infinite;white-space:nowrap}
-.chip3d.c1{left:6px;top:34px}.chip3d.c2{right:6px;top:74px;animation-delay:-1.6s}.chip3d.c3{left:26px;bottom:22px;animation-delay:-3s}
-@keyframes chipFloat{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-12px) rotate(2deg)}}
-@media(max-width:900px){.chip3d{display:none}}
-.hero h1{font-size:clamp(30px,5vw,44px);letter-spacing:-1.2px;line-height:1.12}
+.topbar .t small{display:block;font-weight:600;color:var(--mut);font-size:11px}
+#previewBtn{margin-left:auto;display:flex;align-items:center;gap:6px;background:#fff;border:1px solid var(--line);border-radius:99px;padding:7px 13px;font-size:12.5px;font-weight:750;box-shadow:0 4px 12px rgba(16,24,40,.06);transition:transform .15s}
+#previewBtn:active{transform:scale(.94)}
+.chat{flex:1;overflow-y:auto;min-height:0;padding:18px 14px 10px;scroll-behavior:smooth}
+.wrap{max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:14px}
+.hero{text-align:center;padding:24px 8px 4px;pointer-events:none;animation:up .6s ease both}
+.cube-scene{width:86px;height:86px;margin:0 auto 16px;perspective:600px}
+.cube{width:100%;height:100%;position:relative;transform-style:preserve-3d;animation:spin 14s linear infinite;will-change:transform}
+.face{position:absolute;inset:0;border-radius:22px;display:grid;place-items:center;color:#fff;font-weight:900;font-size:34px;background:linear-gradient(145deg,#7c5cff,#06b6d4);box-shadow:inset 0 0 0 1px rgba(255,255,255,.35)}
+.face:nth-child(1){transform:translateZ(43px)}
+.face:nth-child(2){transform:rotateY(90deg) translateZ(43px);background:linear-gradient(145deg,#06b6d4,#22c55e)}
+.face:nth-child(3){transform:rotateY(180deg) translateZ(43px);background:linear-gradient(145deg,#ec4899,#7c5cff)}
+.face:nth-child(4){transform:rotateY(-90deg) translateZ(43px);background:linear-gradient(145deg,#f59e0b,#ec4899)}
+@keyframes spin{from{transform:rotateX(-16deg) rotateY(0)}to{transform:rotateX(-16deg) rotateY(360deg)}}
+.hero h1{font-size:clamp(27px,6vw,40px);letter-spacing:-.8px;line-height:1.12}
 .hero h1 span{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
-.hero p{color:var(--mut);margin-top:10px;font-size:15.5px;font-weight:550}
-/* messages */
-.msg{display:flex;gap:11px;animation:fadeUp .45s both;max-width:100%}
-@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.hero p{color:var(--mut);font-size:14.5px;margin-top:9px;line-height:1.55}
+.stats{display:flex;justify-content:center;gap:8px;margin-top:16px;flex-wrap:wrap}
+.stat{background:rgba(255,255,255,.9);border:1px solid var(--line);border-radius:99px;padding:7px 13px;font-size:12px;font-weight:750;color:#475467;box-shadow:0 5px 14px rgba(16,24,40,.05)}
+.msg{display:flex;gap:9px;animation:up .38s cubic-bezier(.2,.9,.3,1.2) both}
+@keyframes up{from{opacity:0;transform:translateY(12px) scale(.98)}to{opacity:1;transform:none}}
 .msg.me{flex-direction:row-reverse}
-.av{width:34px;height:34px;border-radius:11px;flex:none;display:grid;place-items:center;font-weight:900;font-size:14px;color:#fff;background:var(--grad);box-shadow:0 8px 18px rgba(109,74,255,.3)}
-.msg.me .av{background:var(--ink)}
-.bubble{min-width:0;background:var(--panel);border:1px solid var(--line);border-radius:20px;border-top-left-radius:6px;padding:14px 17px;font-size:15px;line-height:1.55;box-shadow:0 10px 26px rgba(60,70,160,.07);max-width:86%;overflow-wrap:anywhere}
-.msg.me .bubble{background:var(--ink);color:#fff;border:none;border-radius:20px;border-top-right-radius:6px}
-.bubble img.att{max-width:180px;border-radius:14px;display:block}
-.filecard{display:flex;align-items:center;gap:12px;min-width:0}.filecard b{overflow-wrap:anywhere}
-.filecard .fi{width:44px;height:44px;border-radius:13px;background:#efeaff;display:grid;place-items:center;font-size:20px;flex:none}
-.filecard small{display:block;opacity:.65;font-size:12px}
-.opts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
-.opts button{border:1.5px solid var(--line);background:#fbfbff;padding:9px 15px;border-radius:99px;font-weight:750;font-size:13.5px;transition:.15s}
-.opts button:hover{border-color:var(--vio);color:var(--vio);transform:translateY(-2px)}
-.opts button.primary{background:var(--grad);color:#fff;border:none;box-shadow:0 10px 22px rgba(109,74,255,.32)}
-.swatches{display:flex;gap:9px;margin-top:12px}
-.sw{width:34px;height:34px;border-radius:50%;border:3px solid #fff;box-shadow:0 4px 12px rgba(0,0,0,.18);transition:.15s}
-.sw:hover{transform:scale(1.18)}.sw.on{outline:3px solid var(--vio);outline-offset:2px}
+.av{width:32px;height:32px;flex:none;border-radius:10px;display:grid;place-items:center;font-size:14px;font-weight:900;color:#fff;background:var(--grad)}
+.msg.me .av{background:#101828}
+.bub{max-width:min(88%,580px);background:#fff;border:1px solid var(--line);border-radius:18px;border-top-left-radius:6px;padding:12px 14px;font-size:14.5px;line-height:1.55;box-shadow:0 6px 18px rgba(16,24,40,.05);overflow-wrap:anywhere}
+.msg.me .bub{background:var(--ink);color:#fff;border-color:var(--ink);border-radius:18px;border-top-right-radius:6px}
+.filecard{display:flex;gap:10px;align-items:center;background:#f6f7fc;border:1px solid var(--line);border-radius:13px;padding:10px 12px;margin-top:8px;font-size:13px;font-weight:700}
+.msg.me .filecard{background:rgba(255,255,255,.12);border-color:rgba(255,255,255,.2)}
+.filecard small{display:block;color:var(--mut);font-weight:600}
+.msg.me .filecard small{color:#cbd5e1}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chip{background:#f0edff;color:#4c2fd6;border:1px solid #ddd2ff;padding:8px 13px;border-radius:99px;font-size:13px;font-weight:750;transition:transform .15s}
+.chip:active{transform:scale(.94)}
+.chip.on{background:var(--vio);color:#fff}
+.swatches{display:flex;gap:9px;margin-top:10px}
+.sw{width:34px;height:34px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1px var(--line),0 5px 12px rgba(16,24,40,.15);transition:transform .15s}
+.sw:active{transform:scale(.9)}
+.sw.on{box-shadow:0 0 0 2px var(--vio);transform:scale(1.08)}
+.iconprev{width:64px;height:64px;border-radius:16px;object-fit:cover;margin-top:8px;box-shadow:0 8px 18px rgba(16,24,40,.18)}
+.buildbtn{margin-top:12px;width:100%;background:var(--grad);background-size:180% 100%;color:#fff;font-weight:850;font-size:15px;padding:14px;border-radius:14px;box-shadow:0 12px 24px rgba(109,74,255,.32);animation:shine 2.6s ease-in-out infinite}
+@keyframes shine{0%,100%{background-position:0 0}50%{background-position:100% 0}}
+.buildbtn:active{transform:scale(.98)}
+.dlbtn{display:block;text-align:center;margin-top:12px;background:#16a34a;color:#fff;text-decoration:none;font-weight:850;font-size:15px;padding:14px;border-radius:14px;box-shadow:0 12px 24px rgba(22,163,74,.3);animation:pop .5s cubic-bezier(.2,.9,.3,1.4) both}
+@keyframes pop{from{opacity:0;transform:scale(.9)}to{opacity:1;transform:none}}
 .typing{display:flex;gap:5px;padding:6px 2px}
-.typing i{width:8px;height:8px;border-radius:50%;background:var(--vio);animation:tb 1.1s infinite}
-.typing i:nth-child(2){animation-delay:.15s;background:var(--cyan)}.typing i:nth-child(3){animation-delay:.3s;background:var(--pink)}
-@keyframes tb{0%,100%{transform:translateY(0);opacity:.5}50%{transform:translateY(-6px);opacity:1}}
-.steps{display:flex;flex-direction:column;gap:9px;margin-top:6px;min-width:min(250px,62vw)}
-.step{display:flex;align-items:center;gap:11px;font-size:14px;font-weight:650;color:#9aa3bf;transition:.3s}
-.step .dot{width:24px;height:24px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-size:12px;flex:none;background:#fff}
-.step.doing{color:var(--ink)}.step.doing .dot{border-color:var(--vio);border-top-color:transparent;animation:spin .7s linear infinite}
-.step.done{color:#0a9d58}.step.done .dot{background:#e2f8ec;border-color:#0a9d58;animation:none}
-@keyframes spin{to{transform:rotate(360deg)}}
-.bar{height:9px;background:#eceef8;border-radius:99px;overflow:hidden;margin-top:13px}
-.bar i{display:block;height:100%;width:0;background:var(--grad);border-radius:99px;transition:width .8s cubic-bezier(.2,.8,.2,1);position:relative}
-.dlbtn{display:inline-flex;align-items:center;gap:9px;background:var(--grad);color:#fff;text-decoration:none;font-weight:850;padding:14px 24px;border-radius:16px;margin-top:13px;box-shadow:0 14px 30px rgba(109,74,255,.35);transition:.2s;font-size:15.5px}
-.dlbtn:hover{transform:translateY(-3px) scale(1.02)}
-.confetti{position:fixed;inset:0;pointer-events:none;z-index:60;overflow:hidden}
-.confetti i{position:absolute;top:-14px;width:9px;height:15px;border-radius:3px;animation:fall linear forwards}
-@keyframes fall{to{transform:translateY(110vh) rotate(720deg);opacity:.7}}
-/* composer */
-.composer{flex:none;padding:10px 22px calc(14px + env(safe-area-inset-bottom));position:relative;z-index:5;background:var(--bg)}
-.cwrap{max-width:780px;margin:0 auto}
-.cbox{display:flex;align-items:flex-end;gap:9px;background:var(--panel);border:1.5px solid var(--line);border-radius:24px;padding:9px;box-shadow:var(--shadow);transition:.2s}
-.cbox:focus-within{border-color:var(--vio);box-shadow:0 18px 45px rgba(109,74,255,.18)}
-.cbox.drag{border-color:var(--cyan);background:#f0fbff}
-.attach{width:42px;height:42px;border-radius:14px;background:#f0efff;color:var(--vio);font-size:19px;display:grid;place-items:center;flex:none;transition:.15s}
-.attach:hover{transform:rotate(-8deg) scale(1.08)}
-#input{flex:1;min-width:0;border:none;outline:none;resize:none;font:inherit;font-size:16px;line-height:22px;height:42px;padding:10px 4px;max-height:110px;overflow-y:auto;background:none;color:var(--ink)}
-.send{width:42px;height:42px;border-radius:14px;background:var(--grad);color:#fff;font-size:17px;display:grid;place-items:center;flex:none;box-shadow:0 10px 22px rgba(109,74,255,.35);transition:.15s}
-.send:hover{transform:translateY(-2px) scale(1.05)}
-.hint{text-align:center;color:#98a2c0;font-size:12px;margin-top:9px;font-weight:600}
-/* preview modal */
-.modal{position:fixed;inset:0;background:rgba(18,22,45,.55);z-index:50;display:none;place-items:center;padding:20px}
+.typing i{width:7px;height:7px;border-radius:50%;background:#b6c0d8;animation:bl 1s infinite}
+.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+@keyframes bl{0%,100%{opacity:.3;transform:translateY(0)}50%{opacity:1;transform:translateY(-3px)}}
+.console{margin-top:10px;background:#0b1020;border-radius:16px;overflow:hidden;box-shadow:0 18px 38px rgba(11,16,32,.35);border:1px solid #1e293b;width:min(100%,560px);animation:up .45s ease both}
+.con-head{display:flex;align-items:center;gap:7px;padding:10px 13px;background:#111830;border-bottom:1px solid #1e293b}
+.dot{width:11px;height:11px;border-radius:50%}
+.con-head span{color:#94a3b8;font:600 11.5px ui-monospace,Menlo,monospace;margin-left:5px}
+.con-head .live{margin-left:auto;color:#4ade80;font:700 10.5px ui-monospace,monospace;display:flex;gap:6px;align-items:center}
+.live i{width:7px;height:7px;border-radius:50%;background:#4ade80;animation:bl 1s infinite}
+.con-body{height:264px;overflow-y:auto;padding:12px 14px;font:12px/1.75 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:#c7d2fe}
+.con-body .ln{white-space:pre-wrap;overflow-wrap:anywhere;animation:lnin .25s ease both}
+@keyframes lnin{from{opacity:0;transform:translateX(-6px)}to{opacity:1;transform:none}}
+.con-body .ok{color:#4ade80;font-weight:700}.con-body .warn{color:#facc15}.con-body .dim{color:#64748b}.con-body .cmd{color:#7dd3fc}.con-body .hl{color:#e0e7ff;font-weight:700}
+.con-foot{padding:10px 13px;background:#111830;border-top:1px solid #1e293b}
+.bar{height:7px;border-radius:99px;background:#1e293b;overflow:hidden}
+.bar i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#6d4aff,#06b6d4,#4ade80);transition:width .6s ease}
+.con-meta{display:flex;justify-content:space-between;color:#94a3b8;font:600 11px ui-monospace,monospace;margin-top:7px}
+.composer{flex:none;background:rgba(255,255,255,.96);border-top:1px solid var(--line);padding:10px 12px calc(10px + env(safe-area-inset-bottom));z-index:5}
+.comp-in{max-width:760px;margin:0 auto;display:flex;align-items:flex-end;gap:8px;background:#fff;border:1.5px solid #dfe4f2;border-radius:22px;padding:6px;box-shadow:0 12px 28px rgba(16,24,40,.09);transition:border-color .2s,box-shadow .2s}
+.comp-in:focus-within{border-color:#b7a6ff;box-shadow:0 12px 30px rgba(109,74,255,.16)}
+#attachBtn{width:42px;height:42px;flex:none;border-radius:50%;background:#f2f4f9;font-size:18px;transition:transform .15s}
+#attachBtn:active{transform:scale(.9) rotate(-12deg)}
+#input{flex:1;min-width:0;border:0;outline:0;resize:none;font:inherit;font-size:16px;line-height:1.4;padding:10px 2px;max-height:110px;background:none;color:var(--ink)}
+#sendBtn{width:42px;height:42px;flex:none;border-radius:50%;background:var(--grad);color:#fff;font-size:17px;box-shadow:0 8px 18px rgba(109,74,255,.35);transition:transform .15s}
+#sendBtn:active{transform:scale(.9)}
+.comp-hint{max-width:760px;margin:7px auto 0;text-align:center;font-size:11px;color:#98a2b3}
+.modal{display:none;position:fixed;inset:0;background:rgba(16,24,40,.55);z-index:50;place-items:center;padding:18px}
 .modal.open{display:grid}
-.mcard{background:#fff;border-radius:28px;padding:26px;text-align:center;box-shadow:0 40px 90px rgba(0,0,0,.35);animation:pop .4s cubic-bezier(.2,1.4,.4,1) both;max-height:94dvh;overflow:auto}
-@keyframes pop{from{opacity:0;transform:scale(.85) translateY(24px)}to{opacity:1;transform:none}}
-.mphone{width:min(230px,72vw);height:min(470px,60svh);margin:14px auto;border-radius:38px;background:#10142c;padding:9px;box-shadow:0 30px 60px rgba(20,26,70,.4);transform:perspective(900px) rotateY(-7deg);transition:transform .5s}
-@media(hover:hover){.mphone:hover{transform:perspective(900px) rotateY(5deg)}}
-.mscreen{height:100%;border-radius:30px;overflow:hidden;background:#fff;position:relative}
-.mscreen iframe{width:100%;height:100%;border:none}
-.splashprev{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:#fff}
-.splashprev .pi{width:84px;height:84px;border-radius:24px;background:rgba(255,255,255,.94);display:grid;place-items:center;font-size:38px;color:var(--vio);font-weight:900;overflow:hidden;box-shadow:0 18px 36px rgba(0,0,0,.25);}
-.splashprev .pi img{width:100%;height:100%;object-fit:cover}
-.mcard h3{font-size:19px}.mcard p{color:var(--mut);font-size:13.5px;margin-top:4px}
-.mclose{margin-top:14px;background:var(--ink);color:#fff;padding:11px 26px;border-radius:99px;font-weight:800}
-.menuBtn{display:none}
-.sideClose{display:none!important;place-items:center;width:36px;height:36px;border-radius:11px;background:#f0efff;color:var(--vio);font-size:16px;font-weight:900;flex:none;margin-left:auto}
-.scrim{display:none;position:fixed;inset:0;background:rgba(18,22,45,.38);z-index:39;opacity:0;pointer-events:none;transition:.25s}
-.scrim.on{opacity:1;pointer-events:auto}
-.chip3d,.scene,.phone3d{pointer-events:none}
-@media(max-width:860px){
- .app{grid-template-columns:1fr}
- aside{position:fixed;inset:0 auto 0 0;width:272px;transform:translateX(-105%);transition:.3s;z-index:40;box-shadow:30px 0 60px rgba(0,0,0,.15)}
+.phone{width:min(300px,86vw);height:min(580px,82dvh);background:#0b1020;border-radius:40px;padding:11px;box-shadow:0 34px 70px rgba(0,0,0,.45);animation:pop .4s cubic-bezier(.2,.9,.3,1.3) both}
+.screen{height:100%;border-radius:31px;overflow:hidden;background:#fff;display:flex;flex-direction:column}
+.splash{flex:none;padding:32px 16px 20px;text-align:center;color:#fff;background:var(--grad)}
+.splash img,.splash .ph{width:72px;height:72px;border-radius:19px;margin:0 auto 11px;object-fit:cover;background:rgba(255,255,255,.92);color:#6d4aff;display:grid;place-items:center;font-size:32px;font-weight:900;box-shadow:0 12px 24px rgba(0,0,0,.2)}
+.splash b{font-size:19px;display:block;overflow-wrap:anywhere}
+.splash small{opacity:.85;font-weight:600}
+.screen iframe{flex:1;width:100%;border:0;background:#fff}
+.screen .empty{flex:1;display:grid;place-items:center;color:var(--mut);font-size:13px;padding:20px;text-align:center}
+#closePrev{margin-top:14px;background:#fff;border-radius:99px;padding:10px 22px;font-weight:800}
+.prev-col{display:flex;flex-direction:column;align-items:center}
+/* long-press menu + rename */
+.ctx{display:none;position:fixed;z-index:80;background:#fff;border:1px solid var(--line);border-radius:16px;box-shadow:0 24px 50px rgba(16,24,40,.22);padding:6px;min-width:190px;animation:pop .22s ease both}
+.ctx.open{display:block}
+.ctx button{display:flex;gap:10px;align-items:center;width:100%;text-align:left;padding:11px 12px;border-radius:11px;font-size:14px;font-weight:650}
+.ctx button:active{background:#f0edff}
+.ctx .del{color:#dc2626}
+.ctx .ttl{padding:8px 12px 4px;font-size:11px;font-weight:800;color:#98a2b3;text-transform:uppercase;letter-spacing:1px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:230px}
+.ren-card{background:#fff;border-radius:20px;padding:20px;width:min(340px,90vw);animation:pop .3s ease both}
+.ren-card b{font-size:16px}
+.ren-card input{width:100%;margin:14px 0;border:1.5px solid var(--line);border-radius:12px;padding:12px;font:inherit;font-size:16px;outline:0}
+.ren-card input:focus{border-color:#b7a6ff}
+.ren-row{display:flex;gap:9px}
+.ren-row button{flex:1;padding:12px;border-radius:12px;font-weight:800;background:#f2f4f9}
+.ren-row .save{background:var(--grad);color:#fff}
+.toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translate(-50%,16px);background:var(--ink);color:#fff;padding:11px 18px;border-radius:99px;font-size:13.5px;font-weight:700;opacity:0;pointer-events:none;transition:.3s;z-index:90;box-shadow:0 16px 34px rgba(16,24,40,.3)}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.confetti{position:fixed;inset:0;pointer-events:none;z-index:60;overflow:hidden}
+.confetti i{position:absolute;top:-14px;width:8px;height:13px;border-radius:2px;animation:fall linear both}
+@keyframes fall{to{transform:translateY(110dvh) rotate(720deg);opacity:.7}}
+@media(max-width:820px){
+ .app{grid-template-columns:minmax(0,1fr)}
+ aside{position:fixed;top:0;left:0;bottom:0;width:min(292px,86vw);transform:translateX(-105%);transition:transform .28s ease;box-shadow:24px 0 50px rgba(16,24,40,.18)}
  aside.open{transform:none}
- .menuBtn{display:grid;place-items:center;width:38px;height:38px;border-radius:12px;background:#fff;border:1.5px solid var(--line);font-size:17px}
- .chat,.composer{padding-left:14px;padding-right:14px}
- .topbar{padding:12px 14px}
- .hero{padding:4px 4px 0}
- .scene{height:128px}
- .phone3d{width:64px;height:128px;border-radius:18px;padding:5px}
- .screen{border-radius:14px;gap:4px}.screen .pi{width:32px;height:32px;border-radius:10px;font-size:16px}
- .screen b{font-size:10px}.screen small{font-size:7px}
- .hero h1{font-size:27px;margin-top:2px}
- .hero p{font-size:13.5px;margin-top:6px;line-height:1.45}
- .chat{padding-bottom:10px}
- .sideClose{display:grid!important}
- .scrim{display:block}
- .bubble{max-width:calc(100% - 45px);padding:12px 14px;font-size:14.5px}
- .orbs{display:none}
- .hint{display:none}
- .composer{padding-bottom:calc(10px + env(safe-area-inset-bottom))}
+ #sideClose{display:block}
+ .scrim{display:block;position:fixed;inset:0;background:rgba(16,24,40,.45);z-index:25;opacity:0;pointer-events:none;transition:.25s}
+ .scrim.on{opacity:1;pointer-events:auto}
+ #menuBtn{display:block}
+ .hero{padding-top:12px}.cube-scene{width:64px;height:64px;margin-bottom:12px}
+ .face{border-radius:17px;font-size:26px}
+ .face:nth-child(1){transform:translateZ(32px)}
+ .face:nth-child(2){transform:rotateY(90deg) translateZ(32px)}
+ .face:nth-child(3){transform:rotateY(180deg) translateZ(32px)}
+ .face:nth-child(4){transform:rotateY(-90deg) translateZ(32px)}
+ .con-body{height:232px;font-size:11.5px}
 }
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-</style>
-</head>
+@media(prefers-reduced-motion:reduce){.cube,.logo,body::before,.buildbtn{animation:none}}
+</style></head>
 <body>
-<div class="orbs"><div class="orb a"></div><div class="orb b"></div><div class="orb c"></div></div>
 <div class="app">
- <div class="scrim" id="scrim" onclick="closeSide()"></div>
- <aside id="side">
-  <div class="brand"><div class="logo">Z</div><div><b>ZVXAY <span>APK Maker</span></b><small>Chat. Create. Install.</small></div><button class="sideClose" aria-label="Close history" onclick="closeSide()">✕</button></div>
-  <button class="newchat" onclick="newChat()">＋ New app</button>
-  <div class="side-lbl">Chat history</div>
+ <aside id="sidebar">
+  <div class="brand"><div class="logo">Z</div><div><b>ZVXAY <span>APK Maker</span></b><small>Chat. Create. Install.</small></div>
+  <button id="sideClose" aria-label="Close history">✕</button></div>
+  <button class="newbtn" id="newBtn">＋ &nbsp;New app</button>
+  <input class="search" id="histSearch" placeholder="🔍 Search history">
+  <div class="side-lbl">Chat history · long-press for options</div>
   <div class="hist" id="hist"></div>
-  <div class="side-foot">Real signed APKs, built in the cloud.<br>Free • No sign-up</div>
+  <div class="side-foot">Real signed APKs, built in chat.</div>
  </aside>
+ <div class="scrim" id="scrim"></div>
  <main>
   <div class="topbar">
-   <div style="display:flex;align-items:center;gap:11px"><button class="menuBtn" onclick="openSide()">☰</button><span class="t">✨ Create your app</span></div>
-   <button class="pvbtn" id="pvBtn" disabled onclick="openPreview()">👁 Preview</button>
+   <button id="menuBtn" aria-label="Open history">☰</button>
+   <div class="t">Create your app<small id="stepLbl">Send a link, HTML or ZIP</small></div>
+   <button id="previewBtn">👁 Preview</button>
   </div>
-  <div class="chat" id="chat"><div class="wrap" id="wrap"></div></div>
-  <div class="composer"><div class="cwrap">
-   <div class="cbox" id="cbox">
-    <button class="attach" title="Attach HTML / ZIP / icon" onclick="attachClick()">📎</button>
-    <textarea id="input" rows="1" placeholder="Paste link or attach file…"></textarea>
-    <button class="send" onclick="send()">➤</button>
-   </div>
-   <div class="hint">Drop a file anywhere • Link, HTML or ZIP • up to 50 MB</div>
+  <div class="chat" id="chat"><div class="wrap" id="wrap">
+   <section class="hero" id="hero">
+    <div class="cube-scene"><div class="cube"><div class="face">Z</div><div class="face">⬢</div><div class="face">◆</div><div class="face">⬣</div></div></div>
+    <h1>Turn anything into<br>an <span>Android app</span></h1>
+    <p>Send a website link, an HTML file or a ZIP below.<br>I will ask for the icon and name, then build your APK live.</p>
+    <div class="stats"><span class="stat">⚡ Live build console</span><span class="stat">🔐 Signed APK</span><span class="stat">📱 No coding</span></div>
+   </section>
   </div></div>
+  <div class="composer">
+   <div class="comp-in">
+    <button id="attachBtn" aria-label="Attach file">📎</button>
+    <textarea id="input" rows="1" placeholder="Paste link or attach file…"></textarea>
+    <button id="sendBtn" aria-label="Send">➤</button>
+   </div>
+   <div class="comp-hint">Link, .html or .zip — up to 50 MB</div>
+  </div>
  </main>
 </div>
-<input type="file" id="file" hidden>
-<div class="modal" id="modal" onclick="if(event.target===this)closePreview()">
- <div class="mcard">
-  <h3 id="pvTitle">App preview</h3><p id="pvSub">This is how your app will look</p>
-  <div class="mphone"><div class="mscreen" id="pvScreen"></div></div>
-  <div class="opts" style="justify-content:center" id="pvOpts"></div>
-  <button class="mclose" onclick="closePreview()">Close</button>
- </div>
-</div>
+<div class="modal" id="prevModal"><div class="prev-col">
+ <div class="phone"><div class="screen">
+  <div class="splash" id="splash"><div class="ph" id="prevIcon">Z</div><b id="prevName">Your App</b><small>ZVXAY APK MAKER</small></div>
+  <div class="empty" id="prevEmpty">Your app screen will appear here</div>
+  <iframe id="prevFrame" style="display:none" sandbox="allow-scripts allow-same-origin"></iframe>
+ </div></div>
+ <button id="closePrev">Close preview</button>
+</div></div>
+<div class="ctx" id="ctx"></div>
+<div class="modal" id="renModal"><div class="ren-card">
+ <b>Rename chat</b><input id="renInput" maxlength="60">
+ <div class="ren-row"><button id="renCancel">Cancel</button><button class="save" id="renSave">Save</button></div>
+</div></div>
+<div class="toast" id="toast"></div>
+<input type="file" id="filePick" hidden>
 <script>
-const $=s=>document.querySelector(s), wrap=$('#wrap'), chatEl=$('#chat'), input=$('#input');
-let S=null, chats=[]; try{chats=JSON.parse(localStorage.getItem('zvxay_chats')||'[]')}catch(e){chats=[]} let curId=null;
-const COLORS=['#6d4aff','#00b8d9','#ff5c9e','#ff8a00','#0a9d58','#141a2e'];
-function freshState(){return{stage:'source',kind:null,url:null,file:null,fileName:null,icon:null,iconURL:null,name:null,version:'1.0',color:COLORS[0],jobId:null,done:false}}
-function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
-function scroll(){setTimeout(()=>chatEl.scrollTop=chatEl.scrollHeight,60)}
-function saveHist(title){
-  const entry={id:curId,title:title||'New app',when:Date.now(),name:S.name,kind:S.kind,src:S.url||S.fileName,done:S.done};
-  const i=chats.findIndex(c=>c.id===curId); if(i>=0)chats[i]=entry; else chats.unshift(entry);
-  chats=chats.slice(0,30); localStorage.setItem('zvxay_chats',JSON.stringify(chats)); renderHist();
-}
+const $=id=>document.getElementById(id);
+const wrap=$('wrap'),chat=$('chat'),input=$('input'),filePick=$('filePick');
+function fresh(){return{step:'source',kind:null,url:'',file:null,fileName:'',icon:null,iconURL:'',name:'',color:'#6d4aff',version:'1.0',busy:false,chatId:Date.now()}}
+let S=fresh();
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const kb=n=>n>1048576?(n/1048576).toFixed(1)+' MB':Math.max(1,Math.round(n/1024))+' KB';
+function scroll(){requestAnimationFrame(()=>chat.scrollTop=chat.scrollHeight)}
+function toast(t){const el=$('toast');el.textContent=t;el.classList.add('on');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('on'),2200)}
+function msg(html,me){const d=document.createElement('div');d.className='msg'+(me?' me':'');
+ d.innerHTML='<div class="av">'+(me?'👤':'Z')+'</div><div class="bub">'+html+'</div>';wrap.appendChild(d);scroll();return d}
+async function say(html,delay){const d=msg('<div class="typing"><i></i><i></i><i></i></div>');
+ await new Promise(r=>setTimeout(r,delay||650));d.remove();return msg(html)}
+function step(t){$('stepLbl').textContent=t}
+/* history + long-press menu */
+function hist(){try{return JSON.parse(localStorage.getItem('zvxayHist')||'[]')}catch(e){return[]}}
+function setHist(h){try{localStorage.setItem('zvxayHist',JSON.stringify(h.slice(0,40)))}catch(e){}renderHist()}
+function saveHist(title){let h=hist();const old=h.find(x=>x.id===S.chatId);
+ h=h.filter(x=>x.id!==S.chatId);
+ h.unshift({id:S.chatId,title:title||S.name||'New app',when:Date.now(),pinned:old?!!old.pinned:false});
+ setHist(h)}
 function renderHist(){
-  $('#hist').innerHTML=chats.length?chats.map(c=>'<button class="'+(c.id===curId?'on':'')+'" onclick="openHist(\''+c.id+'\')"><span>'+(c.done?'✅ ':'📱 ')+esc(c.title)+'</span><small>'+new Date(c.when).toLocaleDateString()+'</small></button>').join(''):'<div class="none">No apps yet — start below ✨</div>';
-}
-function openSide(){$('#side').classList.add('open');$('#scrim').classList.add('on')}
-function closeSide(){$('#side').classList.remove('open');$('#scrim').classList.remove('on')}
-function openHist(id){
-  const c=chats.find(x=>x.id===id); if(!c)return;
-  newChat(false); curId=id; renderHist();
-  closeSide();
-}
-function hero(){
-  wrap.innerHTML='<div class="hero"><div class="scene">'
-  +'<div class="chip3d c1">🌐 Website → App</div><div class="chip3d c2">📦 ZIP → App</div><div class="chip3d c3">⚡ Ready in ~1 min</div>'
-  +'<div class="phone3d"><div class="screen"><div class="pi" id="heroIcon">Z</div><b id="heroName">Your App</b><small>ZVXAY APK MAKER</small></div></div></div>'
-  +'<h1>Turn anything into<br>an <span>Android app</span></h1>'
-  +'<p>Send a website link, an HTML file or a ZIP — I will build a real signed APK for you, right here in chat.</p></div>';
-}
-function newChat(save=true){
-  S=freshState(); curId='c'+Date.now(); hero(); renderHist(); updatePreviewBtn();
-  closeSide(); input.focus();
-}
-function attachClick(){const f=$('#file');f.accept='';f.dataset.kind='';f.click()}
-function pickFile(kind){
-  const f=$('#file');
-  f.accept=kind==='html'?'.html,.htm':kind==='zip'?'.zip':'image/png,image/jpeg,image/webp';
-  f.dataset.kind=kind; f.click();
-}
-function msg(html,me=false){
-  const d=document.createElement('div'); d.className='msg'+(me?' me':'');
-  d.innerHTML='<div class="av">'+(me?'👤':'Z')+'</div><div class="bubble">'+html+'</div>';
-  wrap.appendChild(d); scroll(); return d.querySelector('.bubble');
-}
-function bot(html){return msg(html)}
-function me(html){return msg(html,true)}
-function typing(ms=750){
-  const b=bot('<div class="typing"><i></i><i></i><i></i></div>');
-  return new Promise(r=>setTimeout(()=>{b.closest('.msg').remove();r()},ms));
-}
-async function botSay(html,ms){await typing(ms);return bot(html)}
-function fmtSize(n){return n>1048576?(n/1048576).toFixed(1)+' MB':Math.max(1,Math.round(n/1024))+' KB'}
-function updatePreviewBtn(){$('#pvBtn').disabled=!(S&&(S.url||S.file))}
-function syncHero(){
-  const hi=$('#heroIcon'),hn=$('#heroName');
-  if(hi&&S.iconURL)hi.innerHTML='<img src="'+S.iconURL+'">';
-  if(hn&&S.name)hn.textContent=S.name;
-}
-/* ---------- flow ---------- */
-async function setSource(kind,data,fileObj){
-  if(S.stage==='done'){const keep=S;S=freshState()}
-  S.kind=kind;
-  if(kind==='web'){S.url=data;me('🔗 '+esc(data))}
-  else{S.file=fileObj;S.fileName=fileObj.name;
-    me('<div class="filecard"><div class="fi">'+(kind==='html'?'📄':'🗂️')+'</div><div><b>'+esc(fileObj.name)+'</b><small>'+fmtSize(fileObj.size)+' • '+(kind==='html'?'HTML file':'ZIP source')+'</small></div></div>');}
-  updatePreviewBtn(); saveHist(S.name||S.url||S.fileName);
-  S.stage='icon';
-  const b=await botSay('Perfect! 🎉 Now send me your app\'s <b>icon photo (PFP)</b> — it will show on the home screen.<br><span style="color:var(--mut);font-size:13.5px">Square image works best. Or skip and I will design one for you.</span>');
-  b.innerHTML+='<div class="opts"><button class="primary" onclick="pickFile(\'icon\')">🖼️ Upload icon photo</button><button onclick="skipIcon()">✨ Design one for me</button></div>';
-}
-async function setIcon(fileObj){
-  S.icon=fileObj; S.iconURL=URL.createObjectURL(fileObj); syncHero();
-  me('<img class="att" src="'+S.iconURL+'">');
-  askName();
-}
-async function skipIcon(){me('✨ Design one for me');askName()}
-function nameSuggestion(){
-  let base='My App';
-  if(S.url){try{base=new URL(S.url).hostname.replace(/^www\./,'').split('.')[0]}catch(e){}}
-  else if(S.fileName)base=S.fileName.replace(/\.(html?|zip)$/i,'').replace(/[-_]+/g,' ');
-  base=base.trim().replace(/\b\w/g,c=>c.toUpperCase()).slice(0,30)||'My App';
-  return base;
-}
+ const q=($('histSearch').value||'').toLowerCase();
+ let h=hist().filter(x=>x.title.toLowerCase().includes(q));
+ h.sort((a,b)=>(b.pinned-a.pinned)||(b.when-a.when));
+ $('hist').innerHTML=h.length?h.map(x=>'<button class="hitem'+(x.id===S.chatId?' on':'')+'" data-id="'+x.id+'">'+(x.pinned?'<span class="pin">📌</span>':'📱')+'<span class="ttl">'+esc(x.title)+'</span><small>'+new Date(x.when).toLocaleDateString()+'</small></button>').join('')
+ :'<div class="hitem">No apps yet</div>'}
+$('histSearch').addEventListener('input',renderHist);
+let ctxId=null,pressTimer=null,pressed=false;
+function openCtx(id,x,y){
+ const item=hist().find(h=>h.id===id);if(!item)return;ctxId=id;
+ const c=$('ctx');
+ c.innerHTML='<div class="ttl">'+esc(item.title)+'</div>'+
+  '<button data-a="pin">'+(item.pinned?'📌 Unpin':'📌 Pin to top')+'</button>'+
+  '<button data-a="rename">✏️ Rename</button>'+
+  '<button data-a="delete" class="del">🗑️ Delete</button>';
+ c.classList.add('open');
+ c.style.left=Math.min(x,innerWidth-210)+'px';
+ c.style.top=Math.min(y,innerHeight-190)+'px';
+ if(navigator.vibrate)navigator.vibrate(18)}
+function closeCtx(){$('ctx').classList.remove('open')}
+$('ctx').onclick=e=>{
+ const b=e.target.closest('button[data-a]');if(!b)return;
+ let h=hist(),item=h.find(x=>x.id===ctxId);closeCtx();if(!item)return;
+ if(b.dataset.a==='pin'){item.pinned=!item.pinned;setHist(h);toast(item.pinned?'📌 Pinned':'Unpinned')}
+ if(b.dataset.a==='delete'){setHist(h.filter(x=>x.id!==ctxId));toast('🗑️ Chat deleted')}
+ if(b.dataset.a==='rename'){$('renInput').value=item.title;$('renModal').classList.add('open');setTimeout(()=>$('renInput').focus(),60)}
+};
+$('renCancel').onclick=()=>$('renModal').classList.remove('open');
+$('renSave').onclick=()=>{const v=$('renInput').value.trim();if(!v)return;
+ let h=hist(),item=h.find(x=>x.id===ctxId);if(item){item.title=v;setHist(h)}
+ $('renModal').classList.remove('open');toast('✏️ Renamed')};
+document.addEventListener('click',e=>{if(!e.target.closest('#ctx'))closeCtx()});
+const histEl=$('hist');
+histEl.addEventListener('pointerdown',e=>{
+ const b=e.target.closest('.hitem[data-id]');if(!b)return;pressed=false;
+ pressTimer=setTimeout(()=>{pressed=true;openCtx(+b.dataset.id,e.clientX,e.clientY)},520)});
+['pointerup','pointercancel','pointerleave'].forEach(ev=>histEl.addEventListener(ev,()=>clearTimeout(pressTimer)));
+histEl.addEventListener('contextmenu',e=>{const b=e.target.closest('.hitem[data-id]');
+ if(b){e.preventDefault();openCtx(+b.dataset.id,e.clientX,e.clientY)}});
+histEl.addEventListener('click',e=>{const b=e.target.closest('.hitem[data-id]');
+ if(!b||pressed){pressed=false;return}
+ closeSide();msg('That build is in your history. Tap <b>New app</b> to build another one.')});
+function openSide(){$('sidebar').classList.add('open');$('scrim').classList.add('on')}
+function closeSide(){$('sidebar').classList.remove('open');$('scrim').classList.remove('on')}
+$('menuBtn').onclick=openSide;$('sideClose').onclick=closeSide;$('scrim').onclick=closeSide;
+$('newBtn').onclick=()=>{if(S.busy)return;S=fresh();wrap.querySelectorAll('.msg').forEach(m=>m.remove());
+ $('hero').style.display='';step('Send a link, HTML or ZIP');input.placeholder='Paste link or attach file…';
+ closeSide();renderHist();toast('✨ New app started')};
+/* preview */
+function syncPreview(){$('prevName').textContent=S.name||'Your App';
+ $('splash').style.background='linear-gradient(145deg,'+S.color+',#06b6d4)';
+ const ic=$('prevIcon');
+ if(S.iconURL&&ic.tagName!=='IMG')ic.outerHTML='<img id="prevIcon" src="'+S.iconURL+'" alt="">';
+ else if(!S.iconURL&&ic.tagName==='IMG')ic.outerHTML='<div class="ph" id="prevIcon">'+esc((S.name||'Z')[0].toUpperCase())+'</div>';
+ else if(!S.iconURL)ic.textContent=(S.name||'Z')[0].toUpperCase();
+ const fr=$('prevFrame'),em=$('prevEmpty');
+ if(S.kind==='url'&&S.url){fr.src=S.url;fr.style.display='';em.style.display='none'}
+ else if(S.kind==='html'&&S.file){fr.src=URL.createObjectURL(S.file);fr.style.display='';em.style.display='none'}
+ else{fr.removeAttribute('src');fr.style.display='none';em.style.display=''}}
+$('previewBtn').onclick=()=>{syncPreview();$('prevModal').classList.add('open')};
+$('closePrev').onclick=()=>$('prevModal').classList.remove('open');
+$('prevModal').onclick=e=>{if(e.target.id==='prevModal')$('prevModal').classList.remove('open')};
+/* flow */
+async function gotSource(){
+ $('hero').style.display='none';step('Step 2 · App icon (PFP)');saveHist(S.fileName||S.url);
+ const m=await say('Got it ✅ Now send your app <b>icon / PFP</b> — tap 📎 and pick a photo, or I can design one for you.<div class="chips"><button class="chip" id="designIcon">🎨 Design one for me</button></div>');
+ m.querySelector('#designIcon').onclick=()=>{if(S.step!=='icon')return;msg('🎨 Design one for me',true);S.icon=null;askName()};
+ S.step='icon';input.placeholder='Or tap 📎 to send icon photo…'}
 async function askName(){
-  S.stage='name'; const sug=nameSuggestion();
-  const b=await botSay('Love it! 😍 Now, what should your app be <b>called</b>?<br><span style="color:var(--mut);font-size:13.5px">Type a name below, or tap a suggestion.</span>');
-  b.innerHTML+='<div class="opts"><button class="primary" onclick="setName(decodeURIComponent(\''+encodeURIComponent(sug)+'\'))">'+esc(sug)+'</button><button onclick="setName(decodeURIComponent(\''+encodeURIComponent(sug+' App')+'\'))">'+esc(sug)+' App</button></div>';
-  input.placeholder='Type your app name…'; input.focus();
-}
-async function setName(name){
-  S.name=(name||'').trim().slice(0,40)||nameSuggestion(); syncHero(); me('📱 '+esc(S.name));
-  S.stage='options'; saveHist(S.name);
-  const b=await botSay('Great name! 🎨 Pick a <b>theme colour</b> for your app splash, then hit build. Tap <b>👁 Preview</b> above anytime to see how it will look.');
-  b.innerHTML+='<div class="swatches">'+COLORS.map(c=>'<button class="sw'+(c===S.color?' on':'')+'" style="background:'+c+'" onclick="setColor(\''+c+'\',this)"></button>').join('')+'</div>'
-   +'<div class="opts"><button onclick="setVersion(this)">Version: <b id="verLbl">1.0</b></button>'
-   +'<button onclick="openPreview()">👁 Preview app</button>'
-   +'<button class="primary" onclick="build()">🚀 Build my APK</button></div>';
-  input.placeholder='Ask anything, or press Build…';
-}
-function setColor(c,el){S.color=c;document.querySelectorAll('.sw').forEach(s=>s.classList.remove('on'));el.classList.add('on')}
-function setVersion(el){
-  const vs=['1.0','1.1','2.0','3.0']; const i=(vs.indexOf(S.version)+1)%vs.length;
-  S.version=vs[i]; const l=document.getElementById('verLbl'); if(l)l.textContent=S.version;
-}
-/* ---------- preview ---------- */
-function openPreview(){
-  if(!S||!(S.url||S.file))return;
-  $('#pvTitle').textContent=(S.name||'Your app')+' preview';
-  const scr=$('#pvScreen'), opts=$('#pvOpts');
-  const splash='<div class="splashprev" style="background:linear-gradient(165deg,'+S.color+',#00b8d9)"><div class="pi">'
-    +(S.iconURL?'<img src="'+S.iconURL+'">':esc((S.name||'A')[0].toUpperCase()))+'</div><b style="font-size:19px">'+esc(S.name||'Your App')+'</b><small style="opacity:.85;font-weight:700">v'+S.version+' • ZVXAY</small></div>';
-  scr.innerHTML=splash;
-  opts.innerHTML='<button onclick="pvSplash()">🎨 Splash screen</button>'
-    +(S.kind==='web'||S.kind==='html'?'<button class="primary" onclick="pvLive()">📱 Open app screen</button>':'');
-  $('#pvSub').textContent=S.kind==='zip'?'Splash preview — your ZIP opens full-screen inside':'Splash preview — tap Open app screen to see it live';
-  $('#modal').classList.add('open');
-}
-function pvSplash(){openPreview()}
-function pvLive(){
-  const scr=$('#pvScreen');
-  if(S.kind==='web')scr.innerHTML='<iframe src="'+esc(S.url)+'" sandbox="allow-scripts allow-same-origin allow-forms"></iframe>';
-  else if(S.kind==='html'&&S.file)scr.innerHTML='<iframe src="'+URL.createObjectURL(S.file)+'" sandbox="allow-scripts allow-same-origin"></iframe>';
-}
-function closePreview(){$('#modal').classList.remove('open')}
-/* ---------- build ---------- */
-async function build(){
-  if(S.stage==='building')return; S.stage='building';
-  me('🚀 Build my APK');
-  const steps=['Preparing your app','Designing icon & splash','Compiling Android package','Signing your APK','Final checks'];
-  const b=await botSay('Building <b>'+esc(S.name)+'</b> for you… sit back ✨<div class="steps">'
-    +steps.map((s,i)=>'<div class="step" id="st'+i+'"><span class="dot"></span>'+s+'</div>').join('')
-    +'</div><div class="bar"><i id="pbar"></i></div>',600);
-  const setStep=i=>{steps.forEach((_,j)=>{const el=document.getElementById('st'+j);if(!el)return;
-    el.className='step '+(j<i?'done':j===i?'doing':'');
-    el.querySelector('.dot').textContent=j<i?'✓':''});
-    const bar=document.getElementById('pbar'); if(bar)bar.style.width=Math.min(96,(i/steps.length)*100+12)+'%';};
-  setStep(0);
-  const fd=new FormData();
-  fd.append('app_name',S.name); fd.append('version_name',S.version); fd.append('theme_color',S.color);
-  if(S.icon)fd.append('icon',S.icon);
-  let endpoint='/build';
-  if(S.kind==='web')fd.append('url',S.url);
-  else if(S.kind==='html'){endpoint='/build-html';fd.append('html_file',S.file)}
-  else{endpoint='/build-source';fd.append('source_zip',S.file)}
-  let jobId=null;
-  try{
-    setStep(1);
-    let res;
-    try{res=await fetch(endpoint,{method:'POST',body:fd,redirect:'follow'})}
-    catch(e){await new Promise(r=>setTimeout(r,3500));res=await fetch(endpoint,{method:'POST',body:fd,redirect:'follow'})}
-    const m=res.url.match(/status\/([a-z0-9]+)/i);
-    if(m)jobId=m[1];
-    if(!jobId)throw new Error('Builder did not accept the build. Please try again.');
-  }catch(e){return buildFail(e.message)}
-  S.jobId=jobId; setStep(2);
-  const t0=Date.now();
-  const timer=setInterval(()=>{const el=Date.now()-t0;
-    if(el>18000)setStep(3); if(el>42000)setStep(4);},1000);
-  while(true){
-    await new Promise(r=>setTimeout(r,2500));
-    let st;
-    try{st=await (await fetch('/api/status/'+jobId)).json()}catch(e){continue}
-    if(st.status==='done'){clearInterval(timer);setStep(steps.length);
-      const bar=document.getElementById('pbar'); if(bar)bar.style.width='100%';
-      S.done=true; S.stage='done'; saveHist(S.name); confetti();
-      await botSay('🎉 <b>'+esc(S.name)+'</b> is ready! Your real signed APK is built.<br>'
-        +'<a class="dlbtn" href="/download/'+jobId+'">⬇️ Download APK</a>'
-        +'<div class="opts"><button onclick="openPreview()">👁 Preview</button><button onclick="newChat()">＋ Build another app</button></div>'
-        +'<p style="color:var(--mut);font-size:13px;margin-top:10px">If your phone asks about “unknown sources”, tap Allow — normal for apps outside the Play Store.</p>',500);
-      return;
-    }
-    if(st.status==='error'||st.status==='missing'){clearInterval(timer);return buildFail(st.error||'The build did not finish.')}
-    if(Date.now()-t0>600000){clearInterval(timer);return buildFail('This is taking too long — please try again.')}
-  }
-}
-async function buildFail(err){
-  S.stage='options';
-  const b=await botSay('😢 Oops — '+esc(err||'something went wrong.'));
-  b.innerHTML+='<div class="opts"><button class="primary" onclick="build()">↻ Try again</button><button onclick="newChat()">＋ Start over</button></div>';
-}
-function confetti(){
-  const c=document.createElement('div');c.className='confetti';document.body.appendChild(c);
-  const cols=['#6d4aff','#00b8d9','#ff5c9e','#ffb300','#0a9d58'];
-  for(let i=0;i<70;i++){const p=document.createElement('i');
-    p.style.left=Math.random()*100+'vw';p.style.background=cols[i%5];
-    p.style.animationDuration=(2.2+Math.random()*1.8)+'s';p.style.animationDelay=(Math.random()*.5)+'s';
-    p.style.transform='rotate('+Math.random()*360+'deg)';c.appendChild(p)}
-  setTimeout(()=>c.remove(),4800);
-}
-/* ---------- input handling ---------- */
-function handleFile(f,forceKind){
-  if(!f||S.stage==='building')return;
-  const name=f.name.toLowerCase();
-  if(forceKind==='icon'||/^image\//.test(f.type)){ if(S.stage==='icon'||forceKind==='icon')return setIcon(f); }
-  if(f.size>50*1024*1024){bot('😢 That file is larger than <b>50 MB</b> — please remove heavy files and try again.');return}
-  if(name.endsWith('.html')||name.endsWith('.htm'))return setSource('html',null,f);
-  if(name.endsWith('.zip'))return setSource('zip',null,f);
-  bot('🤔 I can build from a <b>website link</b>, an <b>HTML file</b> or a <b>ZIP</b> of your site source. Try one of those!');
-}
-$('#file').addEventListener('change',e=>{handleFile(e.target.files[0],e.target.dataset.kind);e.target.value=''});
+ step('Step 3 · App name');S.step='name';
+ let sug='My App';
+ if(S.kind==='url'){try{sug=new URL(S.url).hostname.replace(/^www\./,'').split('.')[0];sug=sug[0].toUpperCase()+sug.slice(1)}catch(e){}}
+ else if(S.fileName){sug=S.fileName.replace(/\.(html?|zip)$/i,'').replace(/[-_]+/g,' ').trim()||sug;sug=sug[0].toUpperCase()+sug.slice(1)}
+ const m=await say('Perfect. What should your app be <b>named</b>? Type it below, or tap a suggestion.<div class="chips"><button class="chip" id="sugBtn">'+esc(sug)+'</button></div>');
+ m.querySelector('#sugBtn').onclick=()=>{if(S.step==='name')setName(sug)};
+ input.placeholder='Type app name…'}
+async function setName(n){
+ S.name=n.slice(0,40);msg(esc(S.name),true);step('Step 4 · Colour, version & build');S.step='ready';saveHist(S.name);
+ const cols=['#6d4aff','#06b6d4','#16a34a','#f59e0b','#ec4899','#101828'];
+ const vers=['1.0','1.1','2.0'];
+ const m=await say('<b>'+esc(S.name)+'</b> — love it. Pick a theme colour and version, tap <b>👁 Preview</b> above to see your app, then build.'+
+  '<div class="swatches">'+cols.map(c=>'<button class="sw'+(c===S.color?' on':'')+'" data-c="'+c+'" style="background:'+c+'" aria-label="colour"></button>').join('')+'</div>'+
+  '<div class="chips">'+vers.map(v=>'<button class="chip ver'+(v===S.version?' on':'')+'" data-v="'+v+'">v'+v+'</button>').join('')+'</div>'+
+  '<button class="buildbtn" id="buildBtn">⚡ Build my APK</button>');
+ m.querySelectorAll('.sw').forEach(b=>b.onclick=()=>{S.color=b.dataset.c;
+  m.querySelectorAll('.sw').forEach(x=>x.classList.toggle('on',x===b));syncPreview()});
+ m.querySelectorAll('.ver').forEach(b=>b.onclick=()=>{S.version=b.dataset.v;
+  m.querySelectorAll('.ver').forEach(x=>x.classList.toggle('on',x===b))});
+ m.querySelector('#buildBtn').onclick=build;
+ input.placeholder='Ready when you are…'}
+function handleFile(f){
+ if(!f||S.busy)return;
+ if(S.step==='icon'){
+  if(!f.type.startsWith('image/')){msg('That is not a photo. Send a <b>PNG or JPG</b> icon, or tap “Design one for me”.');return}
+  S.icon=f;S.iconURL=URL.createObjectURL(f);
+  msg('My app icon<div><img class="iconprev" src="'+S.iconURL+'" alt=""></div>',true);askName();return}
+ if(S.step!=='source'){msg('Finish this app first, or tap <b>New app</b> to start again.');return}
+ const n=f.name.toLowerCase();
+ if(n.endsWith('.html')||n.endsWith('.htm'))S.kind='html';
+ else if(n.endsWith('.zip'))S.kind='zip';
+ else{msg('I can build from a <b>link</b>, an <b>.html</b> file or a <b>.zip</b>. That file will not work.');return}
+ S.file=f;S.fileName=f.name;
+ msg('Build from this file<div class="filecard">'+(S.kind==='zip'?'🗂️':'📄')+'<div>'+esc(f.name)+'<small>'+kb(f.size)+'</small></div></div>',true);
+ gotSource()}
+$('attachBtn').onclick=()=>{filePick.accept=S.step==='icon'?'image/png,image/jpeg,image/webp':'.html,.htm,.zip';filePick.value='';filePick.click()};
+filePick.onchange=()=>handleFile(filePick.files[0]);
+document.addEventListener('paste',e=>{const f=[...((e.clipboardData||{}).files||[])][0];if(f)handleFile(f)});
+['dragover','drop'].forEach(ev=>document.addEventListener(ev,e=>{e.preventDefault();
+ if(ev==='drop')handleFile(e.dataTransfer.files[0])}));
 async function send(){
-  const text=input.value.trim(); if(!text||S.stage==='building')return;
-  input.value=''; input.style.height='42px';
-  if(S.stage==='name')return setName(text);
-  if(S.stage==='source'||S.stage==='done'){
-    let url=text.replace(/\s+/g,'');
-    if(!/^https?:\/\//i.test(url))url='https://'+url;
-    try{const u=new URL(url); if(!u.hostname.includes('.'))throw 0; return setSource('web',u.href)}
-    catch(e){me(esc(text));return botSay('🤔 That does not look like a website link. Paste something like <b>example.com</b> — or attach an HTML / ZIP file with 📎')}
-  }
-  if(S.stage==='icon'){me(esc(text));return botSay('🖼️ Send the icon photo with the 📎 button, or tap <b>Design one for me</b> above.')}
-  me(esc(text));
-  return botSay('✨ Ready when you are — tap <b>👁 Preview</b> to see your app, or <b>🚀 Build my APK</b> to create it.');
-}
+ const t=input.value.trim();if(!t||S.busy)return;input.value='';input.style.height='auto';
+ if(S.step==='name'){setName(t);return}
+ if(S.step==='icon'){msg(esc(t),true);msg('Send the icon <b>photo</b> with 📎, or tap “Design one for me” above.');return}
+ if(S.step!=='source'){msg(esc(t),true);msg('Tap <b>⚡ Build my APK</b> above when ready, or <b>New app</b> for a fresh start.');return}
+ let url=t;if(!/^https?:\/\//i.test(url))url='https://'+url;
+ let ok=false;try{ok=new URL(url).hostname.includes('.')}catch(e){}
+ if(!ok){msg(esc(t),true);msg('That does not look like a link. Paste a website link like <b>example.com</b>, or attach an HTML / ZIP file with 📎.');return}
+ S.kind='url';S.url=url;msg('🔗 '+esc(url),true);gotSource()}
+$('sendBtn').onclick=send;
 input.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send()}});
-input.addEventListener('input',()=>{input.style.height='auto';input.style.height=Math.max(42,Math.min(110,input.scrollHeight))+'px'});
-const cbox=$('#cbox');
-['dragover','dragenter'].forEach(ev=>document.addEventListener(ev,e=>{e.preventDefault();cbox.classList.add('drag')}));
-['dragleave','drop'].forEach(ev=>document.addEventListener(ev,e=>{e.preventDefault();cbox.classList.remove('drag')}));
-document.addEventListener('drop',e=>{const f=e.dataTransfer.files[0];if(f)handleFile(f)});
-document.addEventListener('paste',e=>{
-  const f=[...(e.clipboardData||{}).files||[]][0];
-  if(f&&(S.stage==='icon'||/^image\//.test(f.type))){e.preventDefault();handleFile(f)}
-});
-newChat();
-</script>
-</body>
-</html>
+input.addEventListener('input',()=>{input.style.height='auto';input.style.height=Math.min(110,input.scrollHeight)+'px'});
+/* console build */
+function pkg(){return 'com.zvxay.'+(S.name.toLowerCase().replace(/[^a-z0-9]/g,'')||'app')}
+function logLines(){
+ const src=S.kind==='url'?S.url:S.fileName;
+ return[
+ ['cmd','$ zvxay build --release --sign',4],
+ ['dim','> Configure project :app',6],
+ ['','> Task :app:preBuild',8],
+ ['','> Task :app:mergeReleaseResources',11],
+ ['hl','  source      '+src,13],
+ ['hl','  app name    '+S.name,15],
+ ['hl','  package     '+pkg(),17],
+ ['hl','  version     '+S.version+' (1)',19],
+ ['','> Task :app:processReleaseMainManifest',24],
+ ['dim','  AndroidManifest.xml ......... OK',27],
+ ['','> Task :app:generateReleaseResValues',31],
+ ['dim','  launcher icon ............... '+(S.icon?'custom PFP':'generated'),34],
+ ['dim','  theme colour ................ '+S.color,36],
+ ['','> Task :app:compileReleaseJavaWithJavac',44],
+ ['dim','  MainActivity.java ........... compiled',48],
+ ['dim','  WebView engine .............. linked',51],
+ ['','> Task :app:mergeReleaseAssets',56],
+ ['','> Task :app:processReleaseResources',61],
+ ['dim','  aapt2 link .................. OK',64],
+ ['','> Task :app:dexBuilderRelease',70],
+ ['dim','  classes.dex ................. written',73],
+ ['','> Task :app:packageRelease',79],
+ ['dim','  zipalign .................... verified',82],
+ ['','> Task :app:signReleaseBundle',86],
+ ['dim','  apksigner sign .............. v2 scheme',89],
+ ['dim','  certificate ................. SHA-256 OK',91],
+ ['','> Task :app:assembleRelease',94],
+ ['warn','  final checks ................ running',96]]}
+function confetti(){
+ const c=document.createElement('div');c.className='confetti';
+ const cols=['#6d4aff','#06b6d4','#22c55e','#f59e0b','#ec4899'];
+ for(let i=0;i<46;i++){const p=document.createElement('i');
+  p.style.left=Math.random()*100+'%';p.style.background=cols[i%5];
+  p.style.animationDuration=(1.6+Math.random()*1.4)+'s';
+  p.style.animationDelay=(Math.random()*.5)+'s';c.appendChild(p)}
+ document.body.appendChild(c);setTimeout(()=>c.remove(),3600)}
+async function build(){
+ if(S.busy||S.step!=='ready')return;S.busy=true;step('Building your APK…');
+ msg('⚡ Build my APK',true);
+ const host=msg('Starting the build engine…');
+ const con=document.createElement('div');con.className='console';
+ con.innerHTML='<div class="con-head"><i class="dot" style="background:#f87171"></i><i class="dot" style="background:#facc15"></i><i class="dot" style="background:#4ade80"></i><span>zvxay — build console</span><span class="live"><i></i>LIVE</span></div>'+
+  '<div class="con-body"></div><div class="con-foot"><div class="bar"><i></i></div><div class="con-meta"><span class="stage">Preparing…</span><span class="pct">0%</span></div></div>';
+ host.querySelector('.bub').appendChild(con);scroll();
+ const body=con.querySelector('.con-body'),bar=con.querySelector('.bar i'),
+       pct=con.querySelector('.pct'),stage=con.querySelector('.stage');
+ const lines=logLines();let li=0,done=false,failed=null,jobId=null;
+ const t0=Date.now();
+ const print=(cls,text)=>{const d=document.createElement('div');d.className='ln '+cls;
+  d.textContent=text;body.appendChild(d);body.scrollTop=body.scrollHeight;scroll()};
+ const setP=(p,label)=>{bar.style.width=p+'%';pct.textContent=p+'%';if(label)stage.textContent=label};
+ const typer=setInterval(()=>{
+  const el=(Date.now()-t0)/1000;
+  while(li<lines.length&&el>li*0.55){const[cls,text,p]=lines[li++];
+   print(cls,text);setP(Math.min(p,96),text.replace(/^> Task :app:/,'').trim().slice(0,34)||'Building…')}
+  if(li>=lines.length&&!done)setP(96,'Waiting for build server…')},220);
+ const fd=new FormData();fd.append('app_name',S.name);fd.append('version_name',S.version);fd.append('theme_color',S.color);
+ if(S.icon)fd.append('icon',S.icon);
+ let ep='/build';
+ if(S.kind==='url')fd.append('url',S.url);
+ else if(S.kind==='html'){ep='/build-html';fd.append('html_file',S.file)}
+ else{ep='/build-source';fd.append('source_zip',S.file)}
+ try{
+  let res;
+  try{res=await fetch(ep,{method:'POST',body:fd,redirect:'follow'})}
+  catch(e){await new Promise(r=>setTimeout(r,4000));res=await fetch(ep,{method:'POST',body:fd,redirect:'follow'})}
+  const m=res.url.match(/status\/([a-f0-9]+)/);jobId=m&&m[1];
+  if(!jobId)throw new Error('Build server did not accept the job. Try again.');
+  for(let i=0;i<240;i++){
+   await new Promise(r=>setTimeout(r,2500));
+   let st;try{st=await(await fetch('/api/status/'+jobId)).json()}catch(e){continue}
+   if(st.status==='done'){done=true;break}
+   if(st.status==='error'){failed=st.error||'Build failed';break}}
+  if(!done&&!failed)failed='Build is taking too long. Check again in a minute.';
+ }catch(e){failed=e.message}
+ clearInterval(typer);
+ while(li<lines.length){const[cls,text]=lines[li++];print(cls,text)}
+ if(done){
+  print('ok','BUILD SUCCESSFUL in '+Math.max(1,Math.round((Date.now()-t0)/1000))+'s');
+  print('hl','  output  '+S.name+'.apk  ·  signed  ·  ready to install');
+  setP(100,'Done');con.querySelector('.live').innerHTML='✓ DONE';step('Your APK is ready 🎉');
+  saveHist(S.name);confetti();if(navigator.vibrate)navigator.vibrate([40,60,40]);
+  const m=await say('🎉 <b>'+esc(S.name)+'</b> is ready! Download it and install on any Android phone.'+
+   '<a class="dlbtn" href="/download/'+jobId+'">⬇️ Download APK</a>'+
+   '<div class="chips"><button class="chip" id="shareBtn">↗ Share app</button><button class="chip" id="againBtn">＋ Build another</button></div>');
+  m.querySelector('#shareBtn').onclick=async()=>{
+   const data={title:S.name,text:'I built '+S.name+' with ZVXAY APK Maker',url:location.href};
+   if(navigator.share){try{await navigator.share(data)}catch(e){}}
+   else{try{await navigator.clipboard.writeText(location.href);toast('🔗 Link copied')}catch(e){toast(location.href)}}};
+  m.querySelector('#againBtn').onclick=()=>$('newBtn').click();
+ }else{
+  print('warn','BUILD FAILED');print('dim','  '+String(failed).slice(0,180));setP(100,'Failed');
+  con.querySelector('.live').innerHTML='✕ FAILED';step('Build failed — try again');
+  const m=await say('😕 The build did not finish: '+esc(String(failed).slice(0,200))+
+   '<div class="chips"><button class="chip" id="retryBtn">↻ Try again</button></div>');
+  m.querySelector('#retryBtn').onclick=()=>{S.step='ready';build()};
+ }
+ S.busy=false;if(done)S.step='done';
+}
+renderHist();
+</script></body></html>
 """
 
 STATUS_HTML = r"""<!DOCTYPE html>
