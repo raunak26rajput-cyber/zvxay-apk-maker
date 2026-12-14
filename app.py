@@ -52,10 +52,10 @@ aside{background:rgba(255,255,255,.95);border-right:1px solid var(--line);paddin
 .search{width:100%;border:1.5px solid var(--line);border-radius:12px;padding:10px 12px;font:inherit;font-size:14px;outline:0;background:#f8f9fd}
 .search:focus{border-color:#b7a6ff;background:#fff}
 .side-lbl{font-size:10.5px;letter-spacing:1.6px;text-transform:uppercase;color:#98a2b3;font-weight:800;margin:6px 6px 0}
-.hist{flex:1;overflow:auto;display:flex;flex-direction:column;gap:4px;min-height:0}
-.hitem{text-align:left;padding:10px 11px;border-radius:12px;font-size:13.5px;font-weight:600;color:#344054;display:flex;gap:8px;align-items:center;user-select:none;-webkit-user-select:none;touch-action:pan-y;transition:background .15s,transform .15s}
+.hist{flex:1 1 auto;overflow-y:auto;display:flex;flex-direction:column;gap:5px;min-height:120px;padding-bottom:6px}
+.hitem{width:100%;flex:none;text-align:left;padding:11px;background:#f8f9fd;border:1px solid #eef0f7;border-radius:12px;font-size:13.5px;font-weight:600;color:#344054;display:flex;gap:8px;align-items:center;user-select:none;-webkit-user-select:none;touch-action:pan-y;transition:background .15s,transform .15s}
 .hitem:active{transform:scale(.985)}
-.hitem:hover,.hitem.on{background:#f0edff}
+.hitem:hover,.hitem.on{background:#f0edff;border-color:#ddd2ff}
 .hitem .pin{color:#f59e0b}
 .hitem small{margin-left:auto;color:#98a2b3;font-weight:600;font-size:11px;flex:none}
 .hitem .ttl{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -227,31 +227,135 @@ main{display:flex;flex-direction:column;min-height:0;min-width:0}
 <script>
 const $=id=>document.getElementById(id);
 const wrap=$('wrap'),chat=$('chat'),input=$('input'),filePick=$('filePick');
-function fresh(){return{step:'source',kind:null,url:'',file:null,fileName:'',icon:null,iconURL:'',name:'',color:'#6d4aff',version:'1.0',busy:false,chatId:Date.now()}}
+function fresh(){return{step:'source',kind:null,url:'',file:null,fileName:'',icon:null,iconURL:'',iconData:'',name:'',color:'#6d4aff',version:'1.0',busy:false,started:false,dirty:false,titleHint:'',customTitle:'',jobId:'',chatId:String(Date.now())+Math.random().toString(36).slice(2,7)}}
 let S=fresh();
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const kb=n=>n>1048576?(n/1048576).toFixed(1)+' MB':Math.max(1,Math.round(n/1024))+' KB';
 function scroll(){requestAnimationFrame(()=>chat.scrollTop=chat.scrollHeight)}
 function toast(t){const el=$('toast');el.textContent=t;el.classList.add('on');clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove('on'),2200)}
+let restoring=false;
 function msg(html,me){const d=document.createElement('div');d.className='msg'+(me?' me':'');
- d.innerHTML='<div class="av">'+(me?'👤':'Z')+'</div><div class="bub">'+html+'</div>';wrap.appendChild(d);scroll();return d}
+ d.innerHTML='<div class="av">'+(me?'👤':'Z')+'</div><div class="bub">'+html+'</div>';wrap.appendChild(d);scroll();
+ if(me&&!restoring){S.started=true;if(!S.titleHint)S.titleHint=d.textContent.trim().slice(0,48)}
+ if(!restoring){S.dirty=true;queueSave()}return d}
 async function say(html,delay){const d=msg('<div class="typing"><i></i><i></i><i></i></div>');
  await new Promise(r=>setTimeout(r,delay||650));d.remove();return msg(html)}
 function step(t){$('stepLbl').textContent=t}
 /* history + long-press menu */
-function hist(){try{return JSON.parse(localStorage.getItem('zvxayHist')||'[]')}catch(e){return[]}}
-function setHist(h){try{localStorage.setItem('zvxayHist',JSON.stringify(h.slice(0,40)))}catch(e){}renderHist()}
-function saveHist(title){let h=hist();const old=h.find(x=>x.id===S.chatId);
- h=h.filter(x=>x.id!==S.chatId);
- h.unshift({id:S.chatId,title:title||S.name||'New app',when:Date.now(),pinned:old?!!old.pinned:false});
- setHist(h)}
+function normEntry(x){
+ if(!x||typeof x!=='object')return null;
+ const msgs=Array.isArray(x.msgs)?x.msgs:(Array.isArray(x.messages)?x.messages:[]);
+ const st=(x.state&&typeof x.state==='object')?x.state:{};
+ const title=String(x.title||x.name||x.appName||x.app_name||st.name||x.fileName||x.url||'').trim()||'New app';
+ let when=+x.when||+x.time||+x.date||+x.created||0;
+ if(!when&&x.when)when=Date.parse(x.when)||0;
+ if(!when)when=Date.now();
+ return{id:String(x.id||x.chatId||('old'+when+Math.random().toString(36).slice(2,6))),
+  title:title.slice(0,80),when:when,pinned:!!x.pinned,
+  msgs:msgs.filter(m=>m&&typeof m==='object').slice(-80).map(m=>({me:!!m.me,html:String(m.html||m.text||'').slice(0,12000)})),
+  state:{step:st.step||x.step||'',kind:st.kind||x.kind||'',url:st.url||x.url||'',
+   fileName:st.fileName||x.fileName||'',name:st.name||x.name||'',color:st.color||x.color||'#6d4aff',
+   version:st.version||x.version||'1.0',iconData:String(st.iconData||x.iconData||'').slice(0,400000),
+   jobId:st.jobId||x.jobId||''}}}
+function normHist(raw){
+ let a=[];
+ if(Array.isArray(raw))a=raw;
+ else if(raw&&typeof raw==='object')a=Object.values(raw);
+ const seen={},out=[];
+ a.forEach(x=>{const e=normEntry(x);if(e&&!seen[e.id]){seen[e.id]=1;out.push(e)}});
+ return out}
+function hist(){try{return normHist(JSON.parse(localStorage.getItem('zvxayHist')||'[]'))}catch(e){return[]}}
+function writeHist(h){try{localStorage.setItem('zvxayHist',JSON.stringify(h.slice(0,40)))}catch(e){
+ try{localStorage.setItem('zvxayHist',JSON.stringify(h.slice(0,15).map(x=>({...x,msgs:x.msgs.slice(-20)}))))}catch(e2){}}}
+function setHist(h){writeHist(h);renderHist()}
+function migrateHist(){
+ try{
+  if(localStorage.getItem('zvxayHistMigrated')==='1')return;
+  let cur=hist();const have={};cur.forEach(x=>have[x.id]=1);
+  const keys=[];for(let i=0;i<localStorage.length;i++)keys.push(localStorage.key(i));
+  keys.forEach(k=>{
+   if(!k||k==='zvxayHist'||k==='zvxayHistMigrated')return;
+   if(!/hist|chat|apk|app|build|zvxay/i.test(k))return;
+   let raw;try{raw=JSON.parse(localStorage.getItem(k)||'null')}catch(e){return}
+   normHist(raw).forEach(e=>{
+    const looksReal=e.title!=='New app'||e.msgs.length||e.state.url||e.state.fileName;
+    if(looksReal&&!have[e.id]){have[e.id]=1;cur.push(e)}})});
+  cur.sort((a,b)=>b.when-a.when);writeHist(cur);
+  localStorage.setItem('zvxayHistMigrated','1');
+ }catch(e){}}
+function snapshotMsgs(){
+ const out=[];
+ wrap.querySelectorAll('.msg').forEach(d=>{
+  const bub=d.querySelector('.bub');if(!bub)return;
+  if(bub.querySelector('.typing'))return;
+  const c=bub.cloneNode(true);
+  c.querySelectorAll('.chips,.buildbtn,script').forEach(n=>n.remove());
+  c.querySelectorAll('img').forEach(im=>{
+   if(S.iconData)im.src=S.iconData;else if(/^blob:/.test(im.getAttribute('src')||''))im.remove()});
+  const html=c.innerHTML.trim();
+  if(html)out.push({me:d.classList.contains('me'),html:html.slice(0,12000)})});
+ return out.slice(-80)}
+let saveTimer=null;
+function queueSave(){clearTimeout(saveTimer);saveTimer=setTimeout(()=>saveHist(),350)}
+function saveHist(title){
+ if(!S.started&&!title)return;
+ let h=hist();const old=h.find(x=>x.id===String(S.chatId));
+ h=h.filter(x=>x.id!==String(S.chatId));
+ const t=S.customTitle||title||S.name||S.fileName||S.titleHint||(old&&old.title)||'New app';
+ h.unshift({id:String(S.chatId),title:String(t).slice(0,80),when:Date.now(),
+  pinned:old?!!old.pinned:false,msgs:snapshotMsgs(),
+  state:{step:S.step,kind:S.kind||'',url:S.url||'',fileName:S.fileName||'',name:S.name||'',
+   color:S.color,version:S.version,iconData:S.iconData||'',jobId:S.jobId||''}});
+ setHist(h);S.dirty=false}
 function renderHist(){
  let h=hist();
- h.sort((a,b)=>(b.pinned-a.pinned)||(b.when-a.when));
- $('hist').innerHTML=h.length?h.map(x=>'<button class="hitem'+(x.id===S.chatId?' on':'')+'" data-id="'+x.id+'">'+(x.pinned?'<span class="pin">📌</span>':'📱')+'<span class="ttl">'+esc(x.title)+'</span><small>'+new Date(x.when).toLocaleDateString()+'</small></button>').join('')
- :'<div class="hitem">No apps yet</div>'}
-let ctxId=null,pressTimer=null,pressed=false;
+ h.sort((a,b)=>((b.pinned?1:0)-(a.pinned?1:0))||(b.when-a.when));
+ $('hist').innerHTML=h.length?h.map(x=>'<button class="hitem'+(x.id===String(S.chatId)?' on':'')+'" data-id="'+esc(x.id)+'">'+(x.pinned?'<span class="pin">📌</span>':'📱')+'<span class="ttl">'+esc(x.title)+'</span><small>'+new Date(x.when).toLocaleDateString()+'</small></button>').join('')
+ :'<div class="hitem">No apps yet — send a link or file to start</div>'}
+function cleanHtml(html){
+ const d=document.createElement('div');d.innerHTML=String(html||'');
+ d.querySelectorAll('script,iframe,object,embed').forEach(n=>n.remove());
+ d.querySelectorAll('*').forEach(n=>{[...n.attributes].forEach(a=>{
+  if(/^on/i.test(a.name)||(/^(href|src)$/i.test(a.name)&&/^\s*javascript:/i.test(a.value)))n.removeAttribute(a.name)})});
+ return d.innerHTML}
+function dataToFile(data,name){
+ try{const[p,b]=data.split(',');const mime=(p.match(/data:([^;]+)/)||[])[1]||'image/png';
+  const bin=atob(b),arr=new Uint8Array(bin.length);
+  for(let i=0;i<bin.length;i++)arr[i]=bin.charCodeAt(i);
+  return new File([arr],name||'icon.png',{type:mime})}catch(e){return null}}
+function openChat(id){
+ id=String(id);if(id===String(S.chatId)){closeSide();return}
+ if(S.started&&S.dirty&&!S.busy)saveHist();
+ const item=hist().find(x=>x.id===id);if(!item){renderHist();return}
+ const st=item.state||{};
+ S=fresh();S.chatId=id;S.started=true;S.customTitle=item.title;
+ S.kind=st.kind||null;S.url=st.url||'';S.fileName=st.fileName||'';
+ S.name=st.name||'';S.color=st.color||'#6d4aff';S.version=st.version||'1.0';
+ S.iconData=st.iconData||'';S.jobId=st.jobId||'';
+ if(S.iconData){S.icon=dataToFile(S.iconData);S.iconURL=S.iconData}
+ wrap.querySelectorAll('.msg').forEach(m=>m.remove());
+ restoring=true;
+ if(item.msgs.length){$('hero').style.display='none';
+  item.msgs.forEach(m=>msg(cleanHtml(m.html),m.me))}
+ else{$('hero').style.display='none';
+  msg('📱 <b>'+esc(item.title)+'</b>'+(st.url?'<br>🔗 '+esc(st.url):'')+
+   (st.fileName?'<br>📄 '+esc(st.fileName):'')+
+   '<br>Ye purani chat hai. Naya APK banane ke liye link ya file bhejo, ya <b>New app</b> tap karo.')}
+ restoring=false;
+ const fileLost=(S.kind==='html'||S.kind==='zip')&&st.step!=='done';
+ if(st.step==='done'){S.step='done';step('Your APK is ready 🎉');input.placeholder='Tap New app to build another…'}
+ else if(fileLost){S.step='source';S.kind=null;step('Send the file again');
+  input.placeholder='Attach the file again…';
+  msg('File browser me save nahi hoti — wahi <b>.html / .zip</b> file dobara attach kar do, naam aur icon yaad hai.')}
+ else if(S.kind&&!S.name){S.step='icon';step('Step 2 · App icon (PFP)');input.placeholder='Or tap 📎 to send icon photo…'}
+ else if(S.name){S.step='ready';step('Step 4 · Colour, version & build');input.placeholder='Type build to build…';
+  const bm=msg('Ready hai — <b>'+esc(S.name)+'</b> ka APK banane ke liye build dabao.<button class="buildbtn" id="buildBtn2">⚡ Build my APK</button>');
+  bm.querySelector('#buildBtn2').onclick=build}
+ else{S.step='source';step('Send a link, HTML or ZIP');input.placeholder='Paste link or attach file…'}
+ closeSide();renderHist();scroll()}
+let ctxId=null,pressTimer=null,pressed=false,pressX=0,pressY=0;
 function openCtx(id,x,y){
+ id=String(id);
  const item=hist().find(h=>h.id===id);if(!item)return;ctxId=id;
  const c=$('ctx');
  c.innerHTML='<div class="ttl">'+esc(item.title)+'</div>'+
@@ -259,36 +363,44 @@ function openCtx(id,x,y){
   '<button data-a="rename">✏️ Rename</button>'+
   '<button data-a="delete" class="del">🗑️ Delete</button>';
  c.classList.add('open');
- c.style.left=Math.min(x,innerWidth-210)+'px';
- c.style.top=Math.min(y,innerHeight-190)+'px';
+ c.style.left=Math.max(8,Math.min(x,innerWidth-210))+'px';
+ c.style.top=Math.max(8,Math.min(y,innerHeight-200))+'px';
  if(navigator.vibrate)navigator.vibrate(18)}
 function closeCtx(){$('ctx').classList.remove('open')}
 $('ctx').onclick=e=>{
  const b=e.target.closest('button[data-a]');if(!b)return;
- let h=hist(),item=h.find(x=>x.id===ctxId);closeCtx();if(!item)return;
+ let h=hist(),item=h.find(x=>x.id===String(ctxId));closeCtx();if(!item)return;
  if(b.dataset.a==='pin'){item.pinned=!item.pinned;setHist(h);toast(item.pinned?'📌 Pinned':'Unpinned')}
- if(b.dataset.a==='delete'){setHist(h.filter(x=>x.id!==ctxId));toast('🗑️ Chat deleted')}
+ if(b.dataset.a==='delete'){const wasCurrent=String(ctxId)===String(S.chatId);
+  setHist(h.filter(x=>x.id!==String(ctxId)));toast('🗑️ Chat deleted');
+  if(wasCurrent){S.started=false;S.dirty=false;$('newBtn').click()}}
  if(b.dataset.a==='rename'){$('renInput').value=item.title;$('renModal').classList.add('open');setTimeout(()=>$('renInput').focus(),60)}
 };
 $('renCancel').onclick=()=>$('renModal').classList.remove('open');
 $('renSave').onclick=()=>{const v=$('renInput').value.trim();if(!v)return;
- let h=hist(),item=h.find(x=>x.id===ctxId);if(item){item.title=v;setHist(h)}
+ let h=hist(),item=h.find(x=>x.id===String(ctxId));
+ if(item){item.title=v;setHist(h);if(String(ctxId)===String(S.chatId))S.customTitle=v}
  $('renModal').classList.remove('open');toast('✏️ Renamed')};
 document.addEventListener('click',e=>{if(!e.target.closest('#ctx'))closeCtx()});
 const histEl=$('hist');
 histEl.addEventListener('pointerdown',e=>{
  const b=e.target.closest('.hitem[data-id]');if(!b)return;pressed=false;
- pressTimer=setTimeout(()=>{pressed=true;openCtx(+b.dataset.id,e.clientX,e.clientY)},520)});
+ pressX=e.clientX;pressY=e.clientY;
+ clearTimeout(pressTimer);
+ pressTimer=setTimeout(()=>{pressed=true;openCtx(b.dataset.id,e.clientX,e.clientY)},520)});
+histEl.addEventListener('pointermove',e=>{
+ if(Math.abs(e.clientX-pressX)>12||Math.abs(e.clientY-pressY)>12)clearTimeout(pressTimer)});
 ['pointerup','pointercancel','pointerleave'].forEach(ev=>histEl.addEventListener(ev,()=>clearTimeout(pressTimer)));
 histEl.addEventListener('contextmenu',e=>{const b=e.target.closest('.hitem[data-id]');
- if(b){e.preventDefault();openCtx(+b.dataset.id,e.clientX,e.clientY)}});
+ if(b){e.preventDefault();if(!pressed){pressed=true;openCtx(b.dataset.id,e.clientX,e.clientY)}}});
 histEl.addEventListener('click',e=>{const b=e.target.closest('.hitem[data-id]');
- if(!b||pressed){pressed=false;return}
- closeSide();msg('That build is in your history. Tap <b>New app</b> to build another one.')});
-function openSide(){$('sidebar').classList.add('open');$('scrim').classList.add('on')}
+ if(!b)return;
+ if(pressed){pressed=false;return}
+ openChat(b.dataset.id)});
+function openSide(){renderHist();$('sidebar').classList.add('open');$('scrim').classList.add('on')}
 function closeSide(){$('sidebar').classList.remove('open');$('scrim').classList.remove('on')}
 $('menuBtn').onclick=openSide;$('sideClose').onclick=closeSide;$('scrim').onclick=closeSide;
-$('newBtn').onclick=()=>{if(S.busy)return;S=fresh();wrap.querySelectorAll('.msg').forEach(m=>m.remove());
+$('newBtn').onclick=()=>{if(S.busy)return;if(S.started&&S.dirty)saveHist();S=fresh();wrap.querySelectorAll('.msg').forEach(m=>m.remove());
  $('hero').style.display='';step('Send a link, HTML or ZIP');input.placeholder='Paste link or attach file…';
  closeSide();renderHist();toast('✨ New app started')};
 /* preview */
@@ -303,7 +415,9 @@ $('prevModal').onclick=e=>{if(e.target.id==='prevModal')$('prevModal').classList
 
 /* flow */
 async function gotSource(){
- $('hero').style.display='none';step('Step 2 · App icon (PFP)');saveHist(S.fileName||S.url);
+ $('hero').style.display='none';S.started=true;saveHist(S.fileName||S.url);
+ if(S.name){setName(S.name,true);return}
+ step('Step 2 · App icon (PFP)');
  const m=await say('Got it ✅ Now send your app <b>icon / PFP</b> — tap 📎 and pick a photo, or I can design one for you.<div class="chips"><button class="chip" id="designIcon">🎨 Design one for me</button></div>');
  m.querySelector('#designIcon').onclick=()=>{if(S.step!=='icon')return;msg('🎨 Design one for me',true);S.icon=null;askName()};
  S.step='icon';input.placeholder='Or tap 📎 to send icon photo…'}
@@ -315,8 +429,8 @@ async function askName(){
  const m=await say('Perfect. What should your app be <b>named</b>? Type it below, or tap a suggestion.<div class="chips"><button class="chip" id="sugBtn">'+esc(sug)+'</button></div>');
  m.querySelector('#sugBtn').onclick=()=>{if(S.step==='name')setName(sug)};
  input.placeholder='Type app name…'}
-async function setName(n){
- S.name=n.slice(0,40);msg(esc(S.name),true);step('Step 4 · Colour, version & build');S.step='ready';saveHist(S.name);
+async function setName(n,silent){
+ S.name=n.slice(0,40);if(!silent)msg(esc(S.name),true);step('Step 4 · Colour, version & build');S.step='ready';saveHist(S.name);
  const cols=['#6d4aff','#06b6d4','#16a34a','#f59e0b','#ec4899','#101828'];
  const vers=['1.0','1.1','2.0'];
  const m=await say('<b>'+esc(S.name)+'</b> — love it. Pick a theme colour and version, tap <b>👁 Preview</b> above to see your app, then build.'+
@@ -334,6 +448,12 @@ function handleFile(f){
  if(S.step==='icon'){
   if(!f.type.startsWith('image/')){msg('That is not a photo. Send a <b>PNG or JPG</b> icon, or tap “Design one for me”.');return}
   S.icon=f;S.iconURL=URL.createObjectURL(f);
+  const rd=new FileReader();rd.onload=()=>{const im=new Image();im.onload=()=>{
+   try{const cv=document.createElement('canvas');const sc=Math.min(1,256/Math.max(im.width,im.height));
+    cv.width=Math.max(1,Math.round(im.width*sc));cv.height=Math.max(1,Math.round(im.height*sc));
+    cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);
+    S.iconData=cv.toDataURL('image/png');queueSave()}catch(e){}};im.src=rd.result};
+  rd.readAsDataURL(f);
   msg('My app icon<div><img class="iconprev" src="'+S.iconURL+'" alt=""></div>',true);askName();return}
  if(S.step!=='source'){msg('Finish this app first, or tap <b>New app</b> to start again.');return}
  const n=f.name.toLowerCase();
@@ -436,7 +556,7 @@ async function build(){
   let res;
   try{res=await fetch(ep,{method:'POST',body:fd,redirect:'follow'})}
   catch(e){await new Promise(r=>setTimeout(r,4000));res=await fetch(ep,{method:'POST',body:fd,redirect:'follow'})}
-  const m=res.url.match(/status\/([a-f0-9]+)/);jobId=m&&m[1];
+  const m=res.url.match(/status\/([a-f0-9]+)/);jobId=m&&m[1];S.jobId=jobId||'';queueSave();
   if(!jobId)throw new Error('Build server did not accept the job. Try again.');
   for(let i=0;i<240;i++){
    await new Promise(r=>setTimeout(r,2500));
@@ -467,9 +587,9 @@ async function build(){
    '<div class="chips"><button class="chip" id="retryBtn">↻ Try again</button></div>');
   m.querySelector('#retryBtn').onclick=()=>{S.step='ready';build()};
  }
- S.busy=false;if(done)S.step='done';
+ S.busy=false;if(done)S.step='done';saveHist(S.name);
 }
-renderHist();
+migrateHist();renderHist();
 </script></body></html>
 """
 
