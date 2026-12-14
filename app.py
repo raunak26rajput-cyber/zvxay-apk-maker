@@ -7,6 +7,9 @@ import os
 import re
 import secrets
 import threading
+import json as _json
+import urllib.request
+import urllib.error
 from urllib.parse import urlparse
 
 from flask import Flask, jsonify, redirect, render_template_string, request, send_file, url_for
@@ -187,8 +190,6 @@ main{display:flex;flex-direction:column;min-height:0;min-width:0}
   <div class="brand"><div class="logo">Z</div><div><b>ZVXAY <span>APK Maker</span></b><small>Chat. Create. Install.</small></div>
   <button id="sideClose" aria-label="Close history">✕</button></div>
   <button class="newbtn" id="newBtn">＋ &nbsp;New app</button>
-  <input class="search" id="histSearch" placeholder="🔍 Search history">
-  <div class="side-lbl">Chat history · long-press for options</div>
   <div class="hist" id="hist"></div>
   <div class="side-foot">Real signed APKs, built in chat.</div>
  </aside>
@@ -203,17 +204,17 @@ main{display:flex;flex-direction:column;min-height:0;min-width:0}
    <section class="hero" id="hero">
     <div class="cube-scene"><div class="cube"><div class="face">Z</div><div class="face">⬢</div><div class="face">◆</div><div class="face">⬣</div></div></div>
     <h1>Turn anything into<br>an <span>Android app</span></h1>
-    <p>Send a website link, an HTML file or a ZIP below.<br>I will ask for the icon and name, then build your APK live.</p>
-    <div class="stats"><span class="stat">⚡ Live build console</span><span class="stat">🔐 Signed APK</span><span class="stat">📱 No coding</span></div>
+    <p>Chat with AI, or send a website link, HTML or ZIP.<br>AI will help with name, icon and colour, then build your APK live.</p>
+    <div class="stats"><span class="stat">🤖 AI assistant</span><span class="stat">⚡ Live build console</span><span class="stat">🔐 Signed APK</span><span class="stat">📱 No coding</span></div>
    </section>
   </div></div>
   <div class="composer">
    <div class="comp-in">
     <button id="attachBtn" aria-label="Attach file">📎</button>
-    <textarea id="input" rows="1" placeholder="Paste link or attach file…"></textarea>
+    <textarea id="input" rows="1" placeholder="Ask AI, or paste link…"></textarea>
     <button id="sendBtn" aria-label="Send">➤</button>
    </div>
-   <div class="comp-hint">Link, .html or .zip — up to 50 MB</div>
+   <div class="comp-hint">Ask AI anything · Link, .html or .zip — up to 50 MB</div>
   </div>
  </main>
 </div>
@@ -253,12 +254,10 @@ function saveHist(title){let h=hist();const old=h.find(x=>x.id===S.chatId);
  h.unshift({id:S.chatId,title:title||S.name||'New app',when:Date.now(),pinned:old?!!old.pinned:false});
  setHist(h)}
 function renderHist(){
- const q=($('histSearch').value||'').toLowerCase();
- let h=hist().filter(x=>x.title.toLowerCase().includes(q));
+ let h=hist();
  h.sort((a,b)=>(b.pinned-a.pinned)||(b.when-a.when));
  $('hist').innerHTML=h.length?h.map(x=>'<button class="hitem'+(x.id===S.chatId?' on':'')+'" data-id="'+x.id+'">'+(x.pinned?'<span class="pin">📌</span>':'📱')+'<span class="ttl">'+esc(x.title)+'</span><small>'+new Date(x.when).toLocaleDateString()+'</small></button>').join('')
  :'<div class="hitem">No apps yet</div>'}
-$('histSearch').addEventListener('input',renderHist);
 let ctxId=null,pressTimer=null,pressed=false;
 function openCtx(id,x,y){
  const item=hist().find(h=>h.id===id);if(!item)return;ctxId=id;
@@ -298,7 +297,7 @@ function openSide(){$('sidebar').classList.add('open');$('scrim').classList.add(
 function closeSide(){$('sidebar').classList.remove('open');$('scrim').classList.remove('on')}
 $('menuBtn').onclick=openSide;$('sideClose').onclick=closeSide;$('scrim').onclick=closeSide;
 $('newBtn').onclick=()=>{if(S.busy)return;S=fresh();wrap.querySelectorAll('.msg').forEach(m=>m.remove());
- $('hero').style.display='';step('Send a link, HTML or ZIP');input.placeholder='Paste link or attach file…';
+ $('hero').style.display='';step('Send a link, HTML or ZIP');input.placeholder='Ask AI, or paste link…';
  closeSide();renderHist();toast('✨ New app started')};
 /* preview */
 function syncPreview(){
@@ -309,6 +308,48 @@ function syncPreview(){
 $('previewBtn').onclick=()=>{syncPreview();$('prevModal').classList.add('open')};
 $('closePrev').onclick=()=>$('prevModal').classList.remove('open');
 $('prevModal').onclick=e=>{if(e.target.id==='prevModal')$('prevModal').classList.remove('open')};
+
+/* AI assistant (Pollinations free text AI, no key; local fallback) */
+let aiHist=[];
+function aiContext(){
+ return 'Step: '+S.step+'. Source: '+(S.kind?(S.kind+' '+(S.url||S.fileName)):'none yet')+
+ '. App name: '+(S.name||'not set')+'. Colour: '+S.color+'. Version: '+S.version+'. Icon: '+(S.icon?'uploaded':'not set')+'.'}
+function localAI(t){
+ const q=t.toLowerCase();
+ if(/naam|name|suggest/.test(q))return 'Naam ke ideas: <b>Zvxay App</b>, <b>EraPlay</b>, <b>QuickApp</b>, <b>NeoHub</b>. Jo pasand aaye wo type kar do, main set kar dunga. Pehle link ya file bhej do to main uske hisaab se naam dunga.';
+ if(/icon|pfp|photo|logo/.test(q))return 'Icon ke liye 📎 se ek saaf square photo bhejo — bada logo, kam text. Photo na ho to “Design one for me” tap karo, main bana dunga.';
+ if(/colour|color|rang/.test(q))return 'Colour app ke mood se rakho: music/game ke liye purple-pink, business ke liye blue-black, fresh app ke liye green-cyan. Name ke baad main colour options dunga.';
+ if(/apk|build|banao|banau|kaise|how/.test(q))return 'APK banane ke liye: 1) website link, HTML ya ZIP bhejo 2) icon/PFP do 3) app name do 4) 👁 Preview dekho 5) Build dabao — console me live APK banega.';
+ if(/zip|html|link/.test(q))return 'Teeno chalega bhai: website <b>link</b> paste karo, ya 📎 se <b>.html</b> / <b>.zip</b> attach karo (50 MB tak). Fir main icon aur name mangunga.';
+ if(/hi|hello|hey|namaste/.test(q))return 'Hello bhai 👋 Main ZVXAY AI hun. Link, HTML ya ZIP bhejo — naam, icon, colour decide karke APK banane me help karunga.';
+ return 'Samajh gaya. APK ke liye link, HTML ya ZIP bhejo — main icon, naam aur colour me help karke build kar dunga. Naam ya icon ke ideas chahiye to bas bol do.'}
+async function askAI(t){
+ msg(esc(t),true);
+ const d=msg('<div class="typing"><i></i><i></i><i></i></div>');
+ aiHist.push('User: '+t);aiHist=aiHist.slice(-6);
+ const sys='You are ZVXAY AI inside ZVXAY APK Maker web app. Reply in same language as user (Hinglish Roman Hindi if user writes Hinglish, else English). Short, friendly, max 90 words. Help user build APK: flow is send link/HTML/ZIP, then icon/PFP, then app name, then Preview button on top, then Build. Suggest app names, icon ideas, colours when asked. Never claim APK built unless build done. If user clearly picks an app name, end reply with [NAME: TheName]. If user picks a colour, end with [COLOR: #rrggbb]. Current state: '+aiContext();
+ let reply='';
+ try{
+  const prompt=sys+'\n'+aiHist.join('\n')+'\nAssistant:';
+  const r=await fetch('https://text.pollinations.ai/'+encodeURIComponent(prompt)+'?model=openai');
+  if(r.ok){const tx=(await r.text()).trim();if(tx&&!tx.startsWith('{'))reply=tx}
+ }catch(e){}
+ if(!reply){try{
+  const r2=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},
+   body:JSON.stringify({message:t,context:aiContext(),history:aiHist})});
+  if(r2.ok){const j=await r2.json();reply=(j.reply||'').trim()}
+ }catch(e){}}
+ d.remove();
+ if(!reply){msg(localAI(t));aiHist.push('Assistant: (guidance)');return}
+ let nameTag=reply.match(/\[NAME:\s*([^\]]{1,40})\]/i);
+ let colTag=reply.match(/\[COLOR:\s*(#[0-9a-f]{6})\]/i);
+ reply=reply.replace(/\[(NAME|COLOR):[^\]]*\]/gi,'').trim();
+ aiHist.push('Assistant: '+reply.slice(0,300));
+ const html=esc(reply).replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>').replace(/\n/g,'<br>');
+ msg(html);
+ if(colTag){S.color=colTag[1].toLowerCase();toast('🎨 Colour set '+S.color)}
+ if(nameTag&&S.step==='name'){setTimeout(()=>setName(nameTag[1].trim()),500)}
+}
 /* flow */
 async function gotSource(){
  $('hero').style.display='none';step('Step 2 · App icon (PFP)');saveHist(S.fileName||S.url);
@@ -358,13 +399,19 @@ document.addEventListener('paste',e=>{const f=[...((e.clipboardData||{}).files||
  if(ev==='drop')handleFile(e.dataTransfer.files[0])}));
 async function send(){
  const t=input.value.trim();if(!t||S.busy)return;input.value='';input.style.height='auto';
- if(S.step==='name'){setName(t);return}
- if(S.step==='icon'){msg(esc(t),true);msg('Send the icon <b>photo</b> with 📎, or tap “Design one for me” above.');return}
- if(S.step!=='source'){msg(esc(t),true);msg('Tap <b>⚡ Build my APK</b> above when ready, or <b>New app</b> for a fresh start.');return}
+ const q=t.toLowerCase();
+ if(S.step==='ready'&&/^(build|banao|bana do|apk banao|start|go|ok build)/.test(q)){build();return}
+ if(S.step==='name'){
+  if(t.split(/\s+/).length<=4&&!t.includes('?')&&!/suggest|idea|naam bata|name bata/.test(q)){setName(t);return}
+  askAI(t);return}
+ if(S.step==='icon'){
+  if(/design|bana do|tum banao|khud/.test(q)&&t.split(/\s+/).length<=5){msg(esc(t),true);S.icon=null;askName();return}
+  askAI(t);return}
+ if(S.step!=='source'){askAI(t);return}
  let url=t;if(!/^https?:\/\//i.test(url))url='https://'+url;
- let ok=false;try{ok=new URL(url).hostname.includes('.')}catch(e){}
- if(!ok){msg(esc(t),true);msg('That does not look like a link. Paste a website link like <b>example.com</b>, or attach an HTML / ZIP file with 📎.');return}
- S.kind='url';S.url=url;msg('🔗 '+esc(url),true);gotSource()}
+ let ok=false;try{ok=!/\s/.test(t)&&new URL(url).hostname.includes('.')}catch(e){}
+ if(ok){S.kind='url';S.url=url;msg('🔗 '+esc(url),true);gotSource();return}
+ askAI(t)}
 $('sendBtn').onclick=send;
 input.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send()}});
 input.addEventListener('input',()=>{input.style.height='auto';input.style.height=Math.min(110,input.scrollHeight)+'px'});
@@ -696,6 +743,40 @@ def download(job_id):
     return send_file(job["apk"], as_attachment=True, download_name=f"{safe}.apk",
                      mimetype="application/vnd.android.package-archive")
 
+
+
+@app.route("/api/chat", methods=["POST"])
+def api_chat():
+    """AI chat via Pollinations free text API. Optional POLLINATIONS_API_KEY
+    env var (never hardcode) for higher limits; 503 lets frontend fallback."""
+    data = request.get_json(silent=True) or {}
+    message = str(data.get("message") or "")[:1000].strip()
+    if not message:
+        return jsonify({"error": "empty"}), 400
+    context = str(data.get("context") or "")[:500]
+    history = [str(h)[:400] for h in (data.get("history") or [])][-6:]
+    system = ("You are ZVXAY AI inside ZVXAY APK Maker. Reply in user's language "
+              "(Hinglish Roman Hindi if user writes Hinglish, else English), short, max 90 words. "
+              "Help build APK: link/HTML/ZIP, then icon/PFP, then name, Preview, Build. "
+              "Suggest names/icon/colours. State: " + context)
+    payload = _json.dumps({"model": "openai", "messages":
+        [{"role": "system", "content": system}] +
+        [{"role": "user", "content": "\n".join(history + ["User: " + message])}]}).encode()
+    headers = {"Content-Type": "application/json"}
+    key = os.environ.get("POLLINATIONS_API_KEY", "").strip()
+    if key:
+        headers["Authorization"] = "Bearer " + key
+    try:
+        req = urllib.request.Request("https://text.pollinations.ai/openai",
+                                     data=payload, headers=headers)
+        with urllib.request.urlopen(req, timeout=45) as r:
+            out = _json.loads(r.read().decode())
+        reply = out["choices"][0]["message"]["content"].strip()
+        if reply:
+            return jsonify({"reply": reply})
+    except Exception:
+        pass
+    return jsonify({"error": "ai_unavailable"}), 503
 
 @app.route("/ping")
 def ping():
