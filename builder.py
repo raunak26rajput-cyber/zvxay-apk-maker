@@ -235,7 +235,7 @@ MANIFEST = '''<?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="__PACKAGE__"
     android:versionCode="1"
-    android:versionName="1.0">
+    android:versionName="__VERSION__">
 
     <uses-sdk android:minSdkVersion="24" android:targetSdkVersion="34" />
     <uses-permission android:name="android.permission.INTERNET" />
@@ -270,7 +270,7 @@ def _run(cmd, cwd, env):
     return p
 
 
-def _make_icons(res_dir, app_name, icon_path):
+def _make_icons(res_dir, app_name, icon_path, theme_color=None):
     from PIL import Image, ImageDraw, ImageFont
     sizes = [('mdpi', 48), ('hdpi', 72), ('xhdpi', 96), ('xxhdpi', 144), ('xxxhdpi', 192)]
     src = None
@@ -286,16 +286,17 @@ def _make_icons(res_dir, app_name, icon_path):
         if src is not None:
             src.resize((size, size), Image.LANCZOS).save(out)
             continue
-        img = Image.new('RGB', (size, size), (13, 27, 62))
+        bg=tuple(int(theme_color[i:i+2],16) for i in (1,3,5)) if theme_color else (109,74,255)
+        img = Image.new('RGB', (size, size), bg)
         dr = ImageDraw.Draw(img)
         dr.rounded_rectangle([size * 0.06, size * 0.06, size * 0.94, size * 0.94],
-                             radius=size // 6, outline=(245, 197, 66), width=max(2, size // 24))
+                             radius=size // 6, outline=(255,255,255), width=max(2, size // 24))
         letter = (app_name or 'A').strip()[:1].upper() or 'A'
         try:
             f = ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf', int(size * 0.55))
         except Exception:
             f = ImageFont.load_default()
-        dr.text((size / 2, size / 2), letter, font=f, fill=(245, 197, 66), anchor='mm')
+        dr.text((size / 2, size / 2), letter, font=f, fill=(255,255,255), anchor='mm')
         img.save(out)
 
 
@@ -315,7 +316,7 @@ def ensure_keystore():
          cwd=TOOLCHAIN, env=env)
 
 
-def _build(job_dir, app_name, icon_path, java_src, cleartext, assets_dir=None):
+def _build(job_dir, app_name, icon_path, java_src, cleartext, assets_dir=None, version_name='1.0', theme_color=None):
     """Shared pipeline: manifest + icons + java -> signed APK in job_dir."""
     ensure_keystore()
     job_id = os.path.basename(job_dir.rstrip('/'))
@@ -330,10 +331,10 @@ def _build(job_dir, app_name, icon_path, java_src, cleartext, assets_dir=None):
     with open(os.path.join(proj, 'AndroidManifest.xml'), 'w') as fh:
         fh.write(MANIFEST.replace('__PACKAGE__', package)
                          .replace('__LABEL__', sax.escape(app_name, {'"': '&quot;'}))
-                         .replace('__CLEARTEXT__', cleartext))
+                         .replace('__CLEARTEXT__', cleartext).replace('__VERSION__', version_name or '1.0'))
     with open(os.path.join(src_dir, 'MainActivity.java'), 'w') as fh:
         fh.write(java_src.replace('__PACKAGE__', package))
-    _make_icons(res_dir, app_name, icon_path)
+    _make_icons(res_dir, app_name, icon_path, theme_color)
 
     env = dict(os.environ, JAVA_HOME=JAVA_HOME,
                PATH=os.path.join(JAVA_HOME, 'bin') + ':' + os.environ.get('PATH', ''))
@@ -371,17 +372,17 @@ def _build(job_dir, app_name, icon_path, java_src, cleartext, assets_dir=None):
     return out_apk
 
 
-def build_apk(job_dir, url, app_name, icon_path=None):
+def build_apk(job_dir, url, app_name, icon_path=None, version_name='1.0', theme_color=None):
     """URL mode: the app opens the live website."""
     parsed = urlparse(url)
     java_src = (_URL_ACTIVITY
                 .replace('__URL__', url.replace('\\', '\\\\').replace('"', '\\"'))
                 .replace('__HOST__', parsed.netloc.replace('"', '')))
     cleartext = 'true' if parsed.scheme == 'http' else 'false'
-    return _build(job_dir, app_name, icon_path, java_src, cleartext)
+    return _build(job_dir, app_name, icon_path, java_src, cleartext, version_name=version_name, theme_color=theme_color)
 
 
-def build_source_apk(job_dir, app_name, icon_path, www_dir):
+def build_source_apk(job_dir, app_name, icon_path, www_dir, version_name='1.0', theme_color=None):
     """Source mode: bundle the website files (www_dir must contain
     index.html) into the APK under assets/www/ - fully offline app."""
     if not os.path.isfile(os.path.join(www_dir, 'index.html')):
@@ -391,4 +392,4 @@ def build_source_apk(job_dir, app_name, icon_path, www_dir):
     if os.path.exists(assets_dir):
         shutil.rmtree(assets_dir)
     shutil.copytree(www_dir, www_dest)
-    return _build(job_dir, app_name, icon_path, _SOURCE_ACTIVITY, 'false', assets_dir=assets_dir)
+    return _build(job_dir, app_name, icon_path, _SOURCE_ACTIVITY, 'false', assets_dir=assets_dir, version_name=version_name, theme_color=theme_color)

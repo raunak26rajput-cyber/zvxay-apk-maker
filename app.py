@@ -31,335 +31,404 @@ INDEX_HTML = r"""<!DOCTYPE html>
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>WEB 2 APK — Turn Websites, HTML & ZIP Files into Android Apps</title>
-<meta name="description" content="Web to APK, HTML to APK, ZIP to APK. No coding, no sign-up — a real signed APK in about a minute.">
+<title>ZVXAY APK Maker — Chat. Create. Install.</title>
+<meta name="description" content="Turn a website link, HTML file or ZIP into a real signed Android APK — just chat.">
 <style>
-:root{--bg:#070b18;--side:#0a1122;--panel:#0d1730;--panel2:#0a1327;--line:#1e2c52;--txt:#edf1fa;--mut:#93a5c9;--gold:#f5c542;--gold2:#e09c1a;--green:#3ddc74;--red:#ff7d95}
+:root{--bg:#f6f7fb;--panel:#ffffff;--ink:#141a2e;--mut:#6b7590;--line:#e6e9f4;--vio:#6d4aff;--cyan:#00b8d9;--pink:#ff5c9e;--grad:linear-gradient(135deg,#6d4aff,#00b8d9);--shadow:0 18px 45px rgba(60,70,160,.14)}
 *{margin:0;padding:0;box-sizing:border-box;font-family:Inter,'Segoe UI',system-ui,-apple-system,sans-serif}
-html{scroll-behavior:smooth}
-body{background:var(--bg);color:var(--txt)}
-a{color:inherit}
-.layout{display:grid;grid-template-columns:268px 1fr;min-height:100vh}
-@media(max-width:900px){.layout{grid-template-columns:1fr}}
-/* ---------- sidebar ---------- */
-aside{background:var(--side);border-right:1px solid var(--line);padding:20px 16px;display:flex;flex-direction:column;gap:6px;position:sticky;top:0;height:100vh;overflow:auto}
-@media(max-width:900px){aside{position:static;height:auto;border-right:none;border-bottom:1px solid var(--line)}}
-.brand{display:flex;align-items:center;gap:11px;padding:4px 6px 16px}
-.brand .mark{width:38px;height:38px;border-radius:11px;background:linear-gradient(135deg,var(--gold),var(--gold2));display:flex;align-items:center;justify-content:center;font-size:20px;box-shadow:0 8px 20px rgba(245,197,66,.25)}
-.brand b{font-size:18px;letter-spacing:.2px}.brand b span{color:var(--gold)}
-.brand small{display:block;color:var(--mut);font-size:11.5px;font-weight:500}
-.navlbl{font-size:11px;letter-spacing:1.6px;color:#5f7099;text-transform:uppercase;margin:14px 8px 6px}
-.nav a{display:flex;align-items:center;gap:11px;padding:10px 12px;border-radius:10px;text-decoration:none;color:var(--mut);font-size:14.5px;font-weight:600;border:1px solid transparent;transition:.15s}
-.nav a:hover{background:var(--panel);color:var(--txt)}
-.nav a.on{background:var(--panel);color:var(--txt);border-color:var(--line)}
-.recent{display:flex;flex-direction:column;gap:6px}
-.recent a{display:flex;justify-content:space-between;gap:8px;padding:9px 12px;border-radius:10px;background:var(--panel2);border:1px solid var(--line);text-decoration:none;font-size:13.5px}
-.recent a small{color:var(--mut);white-space:nowrap}
-.recent .none{color:#5f7099;font-size:13px;padding:4px 8px}
-.side-foot{margin-top:auto;padding-top:16px;color:#5f7099;font-size:12px;line-height:1.6}
-/* ---------- main ---------- */
-main{padding:26px 30px 50px;max-width:1060px;width:100%;margin:0 auto}
-@media(max-width:900px){main{padding:20px 16px 40px}}
-.topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
-.topbar h1{font-size:clamp(24px,3.6vw,32px);font-weight:800;letter-spacing:-.4px}
-.topbar p{color:var(--mut);font-size:14.5px;margin-top:5px}
-.live{display:inline-flex;align-items:center;gap:7px;font-size:12.5px;color:#7ee2a0;border:1px solid rgba(60,220,130,.4);padding:6px 13px;border-radius:99px;background:rgba(30,160,90,.10);white-space:nowrap}
-.dot{width:8px;height:8px;border-radius:50%;background:var(--green);animation:blink 1.6s infinite}
-@keyframes blink{0%,100%{opacity:1}50%{opacity:.25}}
-.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:24px 0 6px}
-@media(max-width:700px){.stats{grid-template-columns:1fr 1fr}}
-.stat{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:15px 17px}
-.stat b{font-size:21px;color:var(--gold)}
-.stat small{display:block;color:var(--mut);font-size:12px;margin-top:2px}
-.err{background:#33121e;border:1px solid #7c2740;color:#ffb3c2;padding:12px 15px;border-radius:12px;font-size:14px;margin:18px 0 0}
-/* tool selector */
-.tools{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:26px 0 16px}
-@media(max-width:700px){.tools{grid-template-columns:1fr}}
-.tool{background:var(--panel);border:1.5px solid var(--line);border-radius:16px;padding:18px;cursor:pointer;transition:.18s;position:relative}
-.tool:hover{transform:translateY(-3px);border-color:#33509c}
-.tool.on{border-color:var(--gold);background:linear-gradient(160deg,rgba(245,197,66,.10),var(--panel) 55%);box-shadow:0 14px 34px rgba(0,0,0,.35)}
-.tool .ic{font-size:27px}
-.tool h3{font-size:16.5px;margin:9px 0 4px}
-.tool p{color:var(--mut);font-size:13px;line-height:1.55}
-.tool .tag{position:absolute;top:13px;right:13px;font-size:10.5px;font-weight:800;letter-spacing:.6px;padding:4px 9px;border-radius:99px;background:rgba(245,197,66,.14);color:var(--gold);border:1px solid rgba(245,197,66,.35)}
-/* builder */
-.builder{display:grid;grid-template-columns:1.15fr .85fr;gap:18px;align-items:start}
-@media(max-width:900px){.builder{grid-template-columns:1fr}}
-.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:24px;position:relative;overflow:hidden}
-.card h2{font-size:17px;margin-bottom:4px}
-.card .sub{color:var(--mut);font-size:13.5px;margin-bottom:8px}
-.panel{display:none}.panel.on{display:block;animation:fadeUp .3s both}
-@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
-label{display:block;font-size:13px;color:var(--mut);margin:15px 0 6px;font-weight:600}
-input[type=text]{width:100%;padding:13px 14px;border-radius:11px;border:1px solid #2b4176;background:#081026;color:#fff;font-size:16px;outline:none;transition:.2s}
-input[type=text]:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(245,197,66,.16)}
-input[type=file]{width:100%;color:var(--mut);font-size:14px;padding:11px;border:1px dashed #2b4176;border-radius:11px;background:#081026}
-.ferr{display:none;background:#33121e;border:1px solid #7c2740;color:#ffb3c2;padding:10px 13px;border-radius:10px;font-size:13.5px;margin-top:14px}
-button.build{width:100%;margin-top:22px;padding:15px;border:none;border-radius:12px;cursor:pointer;font-size:16.5px;font-weight:800;color:#161616;background:linear-gradient(135deg,var(--gold),var(--gold2));box-shadow:0 12px 28px rgba(245,197,66,.25);transition:.2s}
-button.build:hover{transform:translateY(-2px)}
-button.build:disabled{opacity:.65;transform:none;cursor:wait}
-.note{font-size:12.5px;color:var(--mut);margin-top:11px;line-height:1.6}
-.overlay{position:absolute;inset:0;background:rgba(7,11,24,.93);display:none;align-items:center;justify-content:center;flex-direction:column;gap:13px;text-align:center;padding:24px;z-index:5}
-.overlay.show{display:flex}
-.spin{width:46px;height:46px;border-radius:50%;border:4px solid #22345f;border-top-color:var(--gold);animation:sp .8s linear infinite}
-@keyframes sp{to{transform:rotate(360deg)}}
-.overlay b{font-size:16.5px}.overlay p{color:var(--mut);font-size:13.5px;line-height:1.6;max-width:340px}
-.overlay .retry{display:none;padding:11px 22px;border-radius:10px;border:none;background:linear-gradient(135deg,var(--gold),var(--gold2));font-weight:800;cursor:pointer;color:#161616}
-/* phone */
-.phone-col{display:flex;flex-direction:column;align-items:center;gap:11px}
-.phone{width:238px;height:486px;border-radius:36px;background:#0a0f22;border:3px solid #2c3d6e;box-shadow:0 30px 70px rgba(0,0,0,.55);overflow:hidden;position:relative}
-.notch{position:absolute;top:9px;left:50%;transform:translateX(-50%);width:82px;height:18px;background:#05070f;border-radius:99px;z-index:3}
-.p-status{height:32px;display:flex;align-items:flex-end;justify-content:space-between;padding:0 17px 3px;font-size:10px;color:#101010;background:var(--gold)}
-.p-head{display:flex;align-items:center;gap:9px;padding:11px 13px;background:var(--gold);color:#101010}
-.p-icon{width:33px;height:33px;border-radius:9px;background:#0d1b3e;color:var(--gold);display:flex;align-items:center;justify-content:center;font-weight:900;font-size:16px;overflow:hidden;flex:none}
-.p-icon img{width:100%;height:100%;object-fit:cover}
-.p-name{font-weight:800;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.p-url{font-size:10.5px;opacity:.75;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.p-body{padding:15px 13px;color:#c6cfe4;font-size:12px;line-height:1.6}
-.skl{height:10px;border-radius:6px;background:#1b2a52;margin:8px 0;animation:pulse 1.6s ease-in-out infinite}
-@keyframes pulse{0%,100%{opacity:.55}50%{opacity:1}}
-.phone-cap{color:var(--mut);font-size:12.5px}
-/* sections */
-section{margin-top:44px}
-.sec-t{font-size:21px;font-weight:800}
-.sec-s{color:var(--mut);font-size:14px;margin:6px 0 18px}
-.feats{display:grid;grid-template-columns:repeat(4,1fr);gap:11px}
-@media(max-width:1000px){.feats{grid-template-columns:repeat(3,1fr)}}
-@media(max-width:700px){.feats{grid-template-columns:1fr 1fr}}
-.feat{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:15px;transition:.18s}
-.feat:hover{border-color:rgba(245,197,66,.5);transform:translateY(-3px)}
-.feat .ic{font-size:21px}.feat h3{font-size:13.5px;margin:7px 0 3px}.feat p{color:var(--mut);font-size:12px;line-height:1.55}
-.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
-@media(max-width:700px){.steps{grid-template-columns:1fr}}
-.step-c{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:19px}
-.step-c .n{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,var(--gold),var(--gold2));color:#161616;font-weight:900;display:flex;align-items:center;justify-content:center;font-size:15px;margin-bottom:10px}
-.step-c p{color:var(--mut);font-size:13px;line-height:1.6;margin-top:3px}
-details{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:9px}
-summary{cursor:pointer;font-weight:700;font-size:14.5px}
-details p{color:var(--mut);font-size:13.5px;line-height:1.65;margin-top:7px}
-footer{color:#5f6f95;font-size:12.5px;margin-top:44px;text-align:center}
+body{background:var(--bg);color:var(--ink);height:100dvh;overflow:hidden}
+button{cursor:pointer;border:none;background:none;font:inherit;color:inherit}
+::-webkit-scrollbar{width:6px}::-webkit-scrollbar-thumb{background:#ccd3ea;border-radius:99px}
+.app{display:grid;grid-template-columns:272px 1fr;height:100dvh}
+/* ambient 3d background */
+.orbs{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:0}
+.orb{position:absolute;border-radius:50%;filter:blur(70px);opacity:.5;animation:drift 16s ease-in-out infinite alternate}
+.orb.a{width:480px;height:480px;background:#c9b8ff;top:-160px;right:-80px}
+.orb.b{width:420px;height:420px;background:#a8ecff;bottom:-180px;left:220px;animation-delay:-6s}
+.orb.c{width:300px;height:300px;background:#ffd3e6;top:40%;left:-120px;animation-delay:-11s}
+@keyframes drift{from{transform:translate(0,0) scale(1)}to{transform:translate(-60px,50px) scale(1.15)}}
+/* sidebar */
+aside{position:relative;z-index:2;background:rgba(255,255,255,.78);backdrop-filter:blur(18px);border-right:1px solid var(--line);padding:18px 14px;display:flex;flex-direction:column;gap:8px}
+.brand{display:flex;align-items:center;gap:11px;padding:2px 6px 14px}
+.logo{width:42px;height:42px;border-radius:13px;background:var(--grad);display:grid;place-items:center;color:#fff;font-weight:900;font-size:19px;box-shadow:0 10px 24px rgba(109,74,255,.35);transform:perspective(300px) rotateX(8deg) rotateY(-10deg);animation:logofloat 4s ease-in-out infinite}
+@keyframes logofloat{0%,100%{transform:perspective(300px) rotateX(8deg) rotateY(-10deg) translateY(0)}50%{transform:perspective(300px) rotateX(-4deg) rotateY(8deg) translateY(-4px)}}
+.brand b{font-size:17px;letter-spacing:-.3px}.brand b span{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.brand small{display:block;color:var(--mut);font-size:11.5px;font-weight:600}
+.newchat{display:flex;align-items:center;gap:10px;background:var(--ink);color:#fff;padding:12px 14px;border-radius:14px;font-weight:700;font-size:14.5px;transition:.2s;box-shadow:0 10px 22px rgba(20,26,46,.22)}
+.newchat:hover{transform:translateY(-2px)}
+.side-lbl{font-size:11px;letter-spacing:1.6px;color:#98a2c0;text-transform:uppercase;margin:14px 8px 4px;font-weight:800}
+.hist{display:flex;flex-direction:column;gap:4px;overflow:auto;flex:1}
+.hist button{text-align:left;padding:10px 12px;border-radius:12px;font-size:13.5px;font-weight:600;color:#39415e;display:flex;justify-content:space-between;gap:8px;transition:.15s}
+.hist button:hover{background:#eef0fa}.hist button.on{background:#e9e4ff;color:var(--vio)}
+.hist .none{color:#98a2c0;font-size:13px;padding:6px 8px}
+.side-foot{color:#98a2c0;font-size:12px;line-height:1.6;padding:8px}
+/* main */
+main{position:relative;z-index:1;display:flex;flex-direction:column;min-width:0}
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:14px 22px}
+.topbar .t{font-weight:800;font-size:15px}
+.pvbtn{display:flex;align-items:center;gap:7px;background:var(--panel);border:1.5px solid var(--line);padding:8px 16px;border-radius:99px;font-weight:800;font-size:13.5px;box-shadow:0 6px 18px rgba(60,70,160,.10);transition:.2s}
+.pvbtn:not(:disabled):hover{transform:translateY(-2px);border-color:var(--vio);color:var(--vio)}
+.pvbtn:disabled{opacity:.45;cursor:not-allowed}
+.chat{flex:1;overflow:auto;padding:6px 22px 20px;scroll-behavior:smooth}
+.wrap{max-width:780px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+/* hero */
+.hero{text-align:center;padding:26px 10px 6px;animation:fadeUp .7s both}
+.scene{height:210px;display:grid;place-items:center;perspective:900px}
+.phone3d{width:104px;height:208px;border-radius:26px;background:linear-gradient(160deg,#1b2242,#0d1230);padding:7px;box-shadow:0 34px 60px rgba(40,50,140,.35),inset 0 0 0 2px #39406e;transform-style:preserve-3d;animation:phoneFloat 6s ease-in-out infinite;position:relative}
+@keyframes phoneFloat{0%,100%{transform:rotateY(-16deg) rotateX(6deg) translateY(0)}50%{transform:rotateY(14deg) rotateX(-4deg) translateY(-14px)}}
+.screen{height:100%;border-radius:20px;background:linear-gradient(165deg,#7b5cff,#00b8d9 70%);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;color:#fff;overflow:hidden;position:relative}
+.screen::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.35) 48%,transparent 62%);animation:shine 3.4s infinite}
+@keyframes shine{from{transform:translateX(-120%)}to{transform:translateX(120%)}}
+.screen .pi{width:46px;height:46px;border-radius:14px;background:rgba(255,255,255,.92);display:grid;place-items:center;font-size:22px;color:var(--vio);font-weight:900;overflow:hidden}
+.screen .pi img{width:100%;height:100%;object-fit:cover}
+.screen b{font-size:13px;max-width:84px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.screen small{font-size:9.5px;opacity:.85;font-weight:700;letter-spacing:1px}
+.chip3d{position:absolute;background:#fff;border-radius:14px;padding:8px 12px;font-size:12px;font-weight:800;box-shadow:var(--shadow);animation:chipFloat 5s ease-in-out infinite;white-space:nowrap}
+.chip3d.c1{left:calc(50% - 215px);top:38px}.chip3d.c2{right:calc(50% - 215px);top:78px;animation-delay:-1.6s}.chip3d.c3{left:calc(50% - 195px);bottom:26px;animation-delay:-3s}
+@keyframes chipFloat{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-12px) rotate(2deg)}}
+@media(max-width:640px){.chip3d{display:none}}
+.hero h1{font-size:clamp(30px,5vw,44px);letter-spacing:-1.2px;line-height:1.12}
+.hero h1 span{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{color:var(--mut);margin-top:10px;font-size:15.5px;font-weight:550}
+.suggest{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:22px}
+.suggest button{background:var(--panel);border:1.5px solid var(--line);border-radius:16px;padding:13px 18px;font-weight:750;font-size:14px;box-shadow:0 8px 20px rgba(60,70,160,.08);transition:.2s}
+.suggest button:hover{transform:translateY(-3px) rotate(-.5deg);border-color:var(--vio)}
+/* messages */
+.msg{display:flex;gap:11px;animation:fadeUp .45s both;max-width:100%}
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.msg.me{flex-direction:row-reverse}
+.av{width:34px;height:34px;border-radius:11px;flex:none;display:grid;place-items:center;font-weight:900;font-size:14px;color:#fff;background:var(--grad);box-shadow:0 8px 18px rgba(109,74,255,.3)}
+.msg.me .av{background:var(--ink)}
+.bubble{background:var(--panel);border:1px solid var(--line);border-radius:20px;border-top-left-radius:6px;padding:14px 17px;font-size:15px;line-height:1.55;box-shadow:0 10px 26px rgba(60,70,160,.07);max-width:86%;overflow-wrap:anywhere}
+.msg.me .bubble{background:var(--ink);color:#fff;border:none;border-radius:20px;border-top-right-radius:6px}
+.bubble img.att{max-width:180px;border-radius:14px;display:block}
+.filecard{display:flex;align-items:center;gap:12px}
+.filecard .fi{width:44px;height:44px;border-radius:13px;background:#efeaff;display:grid;place-items:center;font-size:20px;flex:none}
+.filecard small{display:block;opacity:.65;font-size:12px}
+.opts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.opts button{border:1.5px solid var(--line);background:#fbfbff;padding:9px 15px;border-radius:99px;font-weight:750;font-size:13.5px;transition:.15s}
+.opts button:hover{border-color:var(--vio);color:var(--vio);transform:translateY(-2px)}
+.opts button.primary{background:var(--grad);color:#fff;border:none;box-shadow:0 10px 22px rgba(109,74,255,.32)}
+.swatches{display:flex;gap:9px;margin-top:12px}
+.sw{width:34px;height:34px;border-radius:50%;border:3px solid #fff;box-shadow:0 4px 12px rgba(0,0,0,.18);transition:.15s}
+.sw:hover{transform:scale(1.18)}.sw.on{outline:3px solid var(--vio);outline-offset:2px}
+.typing{display:flex;gap:5px;padding:6px 2px}
+.typing i{width:8px;height:8px;border-radius:50%;background:var(--vio);animation:tb 1.1s infinite}
+.typing i:nth-child(2){animation-delay:.15s;background:var(--cyan)}.typing i:nth-child(3){animation-delay:.3s;background:var(--pink)}
+@keyframes tb{0%,100%{transform:translateY(0);opacity:.5}50%{transform:translateY(-6px);opacity:1}}
+.steps{display:flex;flex-direction:column;gap:9px;margin-top:6px;min-width:250px}
+.step{display:flex;align-items:center;gap:11px;font-size:14px;font-weight:650;color:#9aa3bf;transition:.3s}
+.step .dot{width:24px;height:24px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-size:12px;flex:none;background:#fff}
+.step.doing{color:var(--ink)}.step.doing .dot{border-color:var(--vio);border-top-color:transparent;animation:spin .7s linear infinite}
+.step.done{color:#0a9d58}.step.done .dot{background:#e2f8ec;border-color:#0a9d58;animation:none}
+@keyframes spin{to{transform:rotate(360deg)}}
+.bar{height:9px;background:#eceef8;border-radius:99px;overflow:hidden;margin-top:13px}
+.bar i{display:block;height:100%;width:0;background:var(--grad);border-radius:99px;transition:width .8s cubic-bezier(.2,.8,.2,1);position:relative}
+.dlbtn{display:inline-flex;align-items:center;gap:9px;background:var(--grad);color:#fff;text-decoration:none;font-weight:850;padding:14px 24px;border-radius:16px;margin-top:13px;box-shadow:0 14px 30px rgba(109,74,255,.35);transition:.2s;font-size:15.5px}
+.dlbtn:hover{transform:translateY(-3px) scale(1.02)}
+.confetti{position:fixed;inset:0;pointer-events:none;z-index:60;overflow:hidden}
+.confetti i{position:absolute;top:-14px;width:9px;height:15px;border-radius:3px;animation:fall linear forwards}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg);opacity:.7}}
+/* composer */
+.composer{padding:12px 22px 20px;position:relative;z-index:2}
+.cwrap{max-width:780px;margin:0 auto}
+.cbox{display:flex;align-items:flex-end;gap:9px;background:var(--panel);border:1.5px solid var(--line);border-radius:24px;padding:9px;box-shadow:var(--shadow);transition:.2s}
+.cbox:focus-within{border-color:var(--vio);box-shadow:0 18px 45px rgba(109,74,255,.18)}
+.cbox.drag{border-color:var(--cyan);background:#f0fbff}
+.attach{width:42px;height:42px;border-radius:14px;background:#f0efff;color:var(--vio);font-size:19px;display:grid;place-items:center;flex:none;transition:.15s}
+.attach:hover{transform:rotate(-8deg) scale(1.08)}
+#input{flex:1;border:none;outline:none;resize:none;font:inherit;font-size:15.5px;padding:10px 4px;max-height:120px;background:none;color:var(--ink)}
+.send{width:42px;height:42px;border-radius:14px;background:var(--grad);color:#fff;font-size:17px;display:grid;place-items:center;flex:none;box-shadow:0 10px 22px rgba(109,74,255,.35);transition:.15s}
+.send:hover{transform:translateY(-2px) scale(1.05)}
+.hint{text-align:center;color:#98a2c0;font-size:12px;margin-top:9px;font-weight:600}
+/* preview modal */
+.modal{position:fixed;inset:0;background:rgba(18,22,45,.55);backdrop-filter:blur(8px);z-index:50;display:none;place-items:center;padding:20px}
+.modal.open{display:grid}
+.mcard{background:#fff;border-radius:28px;padding:26px;text-align:center;box-shadow:0 40px 90px rgba(0,0,0,.35);animation:pop .4s cubic-bezier(.2,1.4,.4,1) both;max-height:94dvh;overflow:auto}
+@keyframes pop{from{opacity:0;transform:scale(.85) translateY(24px)}to{opacity:1;transform:none}}
+.mphone{width:230px;height:470px;margin:14px auto;border-radius:38px;background:#10142c;padding:9px;box-shadow:0 30px 60px rgba(20,26,70,.4);transform:perspective(900px) rotateY(-7deg);transition:transform .5s}
+.mphone:hover{transform:perspective(900px) rotateY(5deg)}
+.mscreen{height:100%;border-radius:30px;overflow:hidden;background:#fff;position:relative}
+.mscreen iframe{width:100%;height:100%;border:none}
+.splashprev{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:#fff}
+.splashprev .pi{width:84px;height:84px;border-radius:24px;background:rgba(255,255,255,.94);display:grid;place-items:center;font-size:38px;color:var(--vio);font-weight:900;overflow:hidden;box-shadow:0 18px 36px rgba(0,0,0,.25);animation:logofloat 4s ease-in-out infinite}
+.splashprev .pi img{width:100%;height:100%;object-fit:cover}
+.mcard h3{font-size:19px}.mcard p{color:var(--mut);font-size:13.5px;margin-top:4px}
+.mclose{margin-top:14px;background:var(--ink);color:#fff;padding:11px 26px;border-radius:99px;font-weight:800}
+.menuBtn{display:none}
+@media(max-width:860px){
+ .app{grid-template-columns:1fr}
+ aside{position:fixed;inset:0 auto 0 0;width:272px;transform:translateX(-105%);transition:.3s;z-index:40;box-shadow:30px 0 60px rgba(0,0,0,.15)}
+ aside.open{transform:none}
+ .menuBtn{display:grid;place-items:center;width:38px;height:38px;border-radius:12px;background:#fff;border:1.5px solid var(--line);font-size:17px}
+ .chat,.composer{padding-left:14px;padding-right:14px}
+}
 </style>
 </head>
 <body>
-<div class="layout">
-  <aside>
-    <div class="brand"><div class="mark">📱</div><div><b>WEB <span>2</span> APK</b><small>App Builder Dashboard</small></div></div>
-    <div class="navlbl">Menu</div>
-    <div class="nav">
-      <a href="#builder" class="on">🛠️ Builder</a>
-      <a href="#features">⭐ Features</a>
-      <a href="#how">📖 How it works</a>
-      <a href="#faq">❓ FAQ</a>
-    </div>
-    <div class="navlbl">Recent builds (this device)</div>
-    <div class="recent" id="recent"><div class="none">No builds yet — your apps will appear here.</div></div>
-    <div class="side-foot">Free forever • No sign-up<br>Made with ❤️ in India</div>
-  </aside>
-
-  <main>
-    <div class="topbar">
-      <div>
-        <h1>Turn anything into an Android app</h1>
-        <p>A website link, a single HTML file, or a full source ZIP — get a real signed APK in about a minute.</p>
-      </div>
-      <div class="live"><span class="dot"></span> Builder LIVE</div>
-    </div>
-
-    <div class="stats">
-      <div class="stat"><b>12,500+</b><small>Apps created</small></div>
-      <div class="stat"><b>~60 sec</b><small>Average build time</small></div>
-      <div class="stat"><b>25+</b><small>Built-in features</small></div>
-      <div class="stat"><b>$0</b><small>Free, no watermark</small></div>
-    </div>
-
-    {% if error %}<div class="err">{{ error }}</div>{% endif %}
-
-    <div class="tools" id="builder">
-      <div class="tool on" data-tab="web"><span class="tag">POPULAR</span><div class="ic">🌐</div><h3>Web to APK</h3><p>Enter your website URL. The app opens your live site — logins, forms and uploads included.</p></div>
-      <div class="tool" data-tab="html"><span class="tag">OFFLINE</span><div class="ic">📄</div><h3>HTML to APK</h3><p>Upload one HTML file. It runs inside the app with no internet needed.</p></div>
-      <div class="tool" data-tab="zip"><span class="tag">OFFLINE</span><div class="ic">🗂️</div><h3>ZIP to APK</h3><p>Upload your full website source as a ZIP. The whole site runs inside the app, offline.</p></div>
-    </div>
-
-    <div class="builder">
-      <div class="card">
-        <div class="overlay" id="overlay">
-          <div class="spin"></div>
-          <b id="ovTitle">Uploading your files…</b>
-          <p id="ovText">Keep this page open. Large files can take a little longer on slow connections.</p>
-          <button class="retry" id="ovRetry" type="button">Try again</button>
-        </div>
-
-        <form class="panel on" id="panel-web" action="/build" method="post" enctype="multipart/form-data" data-kind="web">
-          <h2>🌐 Web to APK</h2><div class="sub">Your app will open the live website.</div>
-          <label>Website URL</label>
-          <input type="text" class="js-url" name="url" placeholder="example.com" autocomplete="off">
-          <label>App name</label>
-          <input type="text" class="js-name" name="app_name" placeholder="My App" maxlength="40" autocomplete="off">
-          <label>App icon (optional, PNG/JPG)</label>
-          <input type="file" class="js-icon" name="icon" accept="image/png,image/jpeg,image/webp">
-          <div class="ferr"></div>
-          <button class="build" type="submit">Build APK from Website</button>
-          <p class="note">When your website changes, the app shows the new version automatically.</p>
-        </form>
-
-        <form class="panel" id="panel-html" action="/build-html" method="post" enctype="multipart/form-data" data-kind="html">
-          <h2>📄 HTML to APK</h2><div class="sub">One HTML file becomes a fully offline app.</div>
-          <label>HTML file (.html)</label>
-          <input type="file" name="html_file" accept=".html,.htm">
-          <label>App name</label>
-          <input type="text" class="js-name" name="app_name" placeholder="My App" maxlength="40" autocomplete="off">
-          <label>App icon (optional, PNG/JPG)</label>
-          <input type="file" class="js-icon" name="icon" accept="image/png,image/jpeg,image/webp">
-          <div class="ferr"></div>
-          <button class="build" type="submit">Build APK from HTML</button>
-          <p class="note">Best results when the CSS and JavaScript are inside the same HTML file. Max file size 50 MB.</p>
-        </form>
-
-        <form class="panel" id="panel-zip" action="/build-source" method="post" enctype="multipart/form-data" data-kind="zip">
-          <h2>🗂️ ZIP to APK</h2><div class="sub">Your full website source becomes a fully offline app.</div>
-          <label>Website source ZIP</label>
-          <input type="file" name="source_zip" accept=".zip,application/zip">
-          <label>App name</label>
-          <input type="text" class="js-name" name="app_name" placeholder="My App" maxlength="40" autocomplete="off">
-          <label>App icon (optional, PNG/JPG)</label>
-          <input type="file" class="js-icon" name="icon" accept="image/png,image/jpeg,image/webp">
-          <div class="ferr"></div>
-          <button class="build" type="submit">Build APK from ZIP</button>
-          <p class="note">The ZIP must contain an <b>index.html</b> (at the top, or inside one main folder). Max file size 50 MB.</p>
-        </form>
-      </div>
-
-      <div class="phone-col">
-        <div class="phone">
-          <div class="notch"></div>
-          <div class="p-status"><span>9:41</span><span>📶 🔋</span></div>
-          <div class="p-head">
-            <div class="p-icon" id="pIcon">A</div>
-            <div style="min-width:0"><div class="p-name" id="pName">My App</div><div class="p-url" id="pUrl">example.com</div></div>
-          </div>
-          <div class="p-body">Your app will look like this on a phone — your website or files, full screen, just like a real app.
-            <div class="skl" style="width:92%"></div><div class="skl" style="width:78%"></div><div class="skl" style="width:85%"></div><div class="skl" style="width:60%"></div>
-          </div>
-        </div>
-        <div class="phone-cap">📲 Live preview</div>
-      </div>
-    </div>
-
-    <section id="features">
-      <div class="sec-t">⭐ 25+ Features</div>
-      <div class="sec-s">Everything included, free — no premium lock, no watermark.</div>
-      <div class="feats" id="featGrid"></div>
-    </section>
-
-    <section id="how">
-      <div class="sec-t">📖 How it works</div>
-      <div class="sec-s">Three simple steps.</div>
-      <div class="steps">
-        <div class="step-c"><div class="n">1</div><h3>Pick a tool</h3><p>Choose Web (URL), HTML (single file) or ZIP (full source) above.</p></div>
-        <div class="step-c"><div class="n">2</div><h3>We build & sign it</h3><p>Our server compiles your app and signs it properly — usually under a minute.</p></div>
-        <div class="step-c"><div class="n">3</div><h3>Download & install</h3><p>Download the APK, install it on any Android phone and share it with anyone.</p></div>
-      </div>
-    </section>
-
-    <section id="faq">
-      <div class="sec-t">❓ Frequently asked questions</div>
-      <div class="sec-s">The things everyone asks.</div>
-      <details><summary>What is the difference between Web, HTML and ZIP?</summary><p>Web apps open your live website (internet needed, always up to date). HTML and ZIP apps carry your files inside them and work fully offline.</p></details>
-      <details><summary>Is it really free?</summary><p>Yes — completely free. No sign-up, no hidden charges, no watermark on your app.</p></details>
-      <details><summary>What should be inside the ZIP?</summary><p>Your website files, with an index.html — that is the first page the app opens. It can sit at the top of the ZIP or inside one main folder.</p></details>
-      <details><summary>Why does my phone warn during install?</summary><p>Android warns for any app installed outside the Play Store. Tap "Install anyway" — your APK is properly signed and safe to install.</p></details>
-      <details><summary>Can I publish the app on the Play Store?</summary><p>These APKs are made for direct download and install. Play Store publishing needs your own Google developer account and signing key.</p></details>
-      <details><summary>Which Android versions are supported?</summary><p>Android 7.0 and above — that covers almost every phone in use today.</p></details>
-    </section>
-
-    <footer>© 2026 WEB 2 APK • Turn anything into an app</footer>
-  </main>
+<div class="orbs"><div class="orb a"></div><div class="orb b"></div><div class="orb c"></div></div>
+<div class="app">
+ <aside id="side">
+  <div class="brand"><div class="logo">Z</div><div><b>ZVXAY <span>APK Maker</span></b><small>Chat. Create. Install.</small></div></div>
+  <button class="newchat" onclick="newChat()">＋ New app</button>
+  <div class="side-lbl">Chat history</div>
+  <div class="hist" id="hist"></div>
+  <div class="side-foot">Real signed APKs, built in the cloud.<br>Free • No sign-up</div>
+ </aside>
+ <main>
+  <div class="topbar">
+   <div style="display:flex;align-items:center;gap:11px"><button class="menuBtn" onclick="document.getElementById('side').classList.toggle('open')">☰</button><span class="t">✨ Create your app</span></div>
+   <button class="pvbtn" id="pvBtn" disabled onclick="openPreview()">👁 Preview</button>
+  </div>
+  <div class="chat" id="chat"><div class="wrap" id="wrap"></div></div>
+  <div class="composer"><div class="cwrap">
+   <div class="cbox" id="cbox">
+    <button class="attach" title="Attach HTML / ZIP / icon" onclick="document.getElementById('file').click()">📎</button>
+    <textarea id="input" rows="1" placeholder="Paste your website link, or attach an HTML / ZIP file…"></textarea>
+    <button class="send" onclick="send()">➤</button>
+   </div>
+   <div class="hint">Drop a file anywhere • Link, HTML or ZIP • up to 50 MB</div>
+  </div></div>
+ </main>
 </div>
-
+<input type="file" id="file" hidden>
+<div class="modal" id="modal" onclick="if(event.target===this)closePreview()">
+ <div class="mcard">
+  <h3 id="pvTitle">App preview</h3><p id="pvSub">This is how your app will look</p>
+  <div class="mphone"><div class="mscreen" id="pvScreen"></div></div>
+  <div class="opts" style="justify-content:center" id="pvOpts"></div>
+  <button class="mclose" onclick="closePreview()">Close</button>
+ </div>
+</div>
 <script>
-const $=s=>document.querySelector(s), $$=s=>document.querySelectorAll(s);
-const MAXB=50*1024*1024;
-/* features grid */
-const FEATS=[
-['🌐','Web to APK','Any website URL becomes an app'],['📄','HTML to APK','A single HTML file becomes an app'],
-['🗂️','ZIP to APK','Full website source becomes an app'],['📴','Offline mode','HTML & ZIP apps need no internet'],
-['🎨','Custom icon','Use your own logo as the app icon'],['🔏','Proper signing','Every APK is correctly signed'],
-['⚡','~60s builds','Most apps are ready in a minute'],['🆓','100% free','No charges, ever'],
-['👤','No sign-up','No account, no email needed'],['🚫','No watermark','Your app is fully yours'],
-['🔐','Login support','Website logins work in Web apps'],['📤','Upload support','Forms & file uploads work'],
-['⬇️','Download support','Files download inside the app'],['↩️','Back navigation','Phone back button works in-app'],
-['🔗','Smart links','Outside links open in the browser'],['📲','Live preview','See your app before building'],
-['🔄','Auto status','Build page refreshes itself'],['📥','One-tap download','APK downloads in one tap'],
-['🪶','Tiny APK size','Apps start at just a few KB'],['📱','Android 7.0+','Works on almost every phone'],
-['📂','Auto folder unwrap','ZIP in a folder? Handled'],['🛡️','Safe extraction','ZIP paths are checked & cleaned'],
-['🧩','Any framework','Plain HTML, React, Vue, games — all fine'],['🕘','Recent builds','Your builds are listed on this device'],
-['🌍','Works anywhere','Any country, any language website'],['🎮','Games ready','HTML5 games run full-screen']];
-$('#featGrid').innerHTML=FEATS.map(f=>'<div class="feat"><div class="ic">'+f[0]+'</div><h3>'+f[1]+'</h3><p>'+f[2]+'</p></div>').join('');
-/* tool switching */
-$$('.tool').forEach(t=>t.addEventListener('click',()=>{
-  $$('.tool').forEach(x=>x.classList.remove('on')); t.classList.add('on');
-  $$('.panel').forEach(p=>p.classList.remove('on'));
-  $('#panel-'+t.dataset.tab).classList.add('on');
-  document.getElementById('builder').scrollIntoView({behavior:'smooth',block:'start'});
-}));
-/* live preview */
-let iconURL=null;
-function syncName(v){ if(v&&v.trim()){ $('#pName').textContent=v.trim(); if(!iconURL) $('#pIcon').textContent=v.trim().charAt(0).toUpperCase(); } }
-$$('.js-name').forEach(el=>el.addEventListener('input',()=>syncName(el.value)));
-$$('.js-url').forEach(el=>el.addEventListener('input',()=>{const v=el.value.trim(); if(v) $('#pUrl').textContent=v.replace(/^https?:\/\//,'');}));
-$$('.js-icon').forEach(el=>el.addEventListener('change',()=>{const f=el.files[0]; if(!f) return; iconURL=URL.createObjectURL(f); $('#pIcon').innerHTML='<img src="'+iconURL+'">';}));
-/* recent builds */
-function loadRecent(){ try{ return JSON.parse(localStorage.getItem('w2a_recent')||'[]'); }catch(e){ return []; } }
-function renderRecent(){
-  const list=loadRecent(), box=$('#recent');
-  if(!list.length){ box.innerHTML='<div class="none">No builds yet — your apps will appear here.</div>'; return; }
-  box.innerHTML=list.map(r=>'<a href="'+r.url+'"><span>📱 '+r.name+'</span><small>'+r.when+'</small></a>').join('');
+const $=s=>document.querySelector(s), wrap=$('#wrap'), chatEl=$('#chat'), input=$('#input');
+let S=null, chats=JSON.parse(localStorage.getItem('zvxay_chats')||'[]'), curId=null;
+const COLORS=['#6d4aff','#00b8d9','#ff5c9e','#ff8a00','#0a9d58','#141a2e'];
+function freshState(){return{stage:'source',kind:null,url:null,file:null,fileName:null,icon:null,iconURL:null,name:null,version:'1.0',color:COLORS[0],jobId:null,done:false}}
+function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function scroll(){setTimeout(()=>chatEl.scrollTop=chatEl.scrollHeight,60)}
+function saveHist(title){
+  const entry={id:curId,title:title||'New app',when:Date.now(),name:S.name,kind:S.kind,src:S.url||S.fileName,done:S.done};
+  const i=chats.findIndex(c=>c.id===curId); if(i>=0)chats[i]=entry; else chats.unshift(entry);
+  chats=chats.slice(0,30); localStorage.setItem('zvxay_chats',JSON.stringify(chats)); renderHist();
 }
-function saveRecent(name,url){
-  const list=loadRecent(); list.unshift({name:name||'My App',url:url,when:new Date().toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})});
-  localStorage.setItem('w2a_recent',JSON.stringify(list.slice(0,6))); renderRecent();
+function renderHist(){
+  $('#hist').innerHTML=chats.length?chats.map(c=>'<button class="'+(c.id===curId?'on':'')+'" onclick="openHist(\''+c.id+'\')"><span>'+(c.done?'✅ ':'📱 ')+esc(c.title)+'</span><small>'+new Date(c.when).toLocaleDateString()+'</small></button>').join(''):'<div class="none">No apps yet — start below ✨</div>';
 }
-renderRecent();
-/* robust submit: validate, show progress, retry once if the server is waking */
-const ov=$('#overlay'), ovTitle=$('#ovTitle'), ovText=$('#ovText'), ovRetry=$('#ovRetry');
-let lastForm=null;
-function showErr(form,msg){ const e=form.querySelector('.ferr'); e.textContent=msg; e.style.display='block'; }
-function validate(form){
-  const kind=form.dataset.kind;
-  if(kind==='web'){ const u=form.querySelector('[name=url]').value.trim(); if(!u||!u.includes('.')) return 'Please enter a valid website URL, like example.com'; }
-  if(kind==='html'){ const f=form.querySelector('[name=html_file]').files[0]; if(!f) return 'Please choose your .html file first'; if(f.size>MAXB) return 'That file is larger than 50 MB — please use a smaller file.'; }
-  if(kind==='zip'){ const f=form.querySelector('[name=source_zip]').files[0]; if(!f) return 'Please choose your ZIP file first'; if(!/\.zip$/i.test(f.name)) return 'That does not look like a .zip file'; if(f.size>MAXB) return 'That ZIP is larger than 50 MB — please remove heavy files (videos, big images) and try again.'; }
-  return null;
+function openHist(id){
+  const c=chats.find(x=>x.id===id); if(!c)return;
+  newChat(false); curId=id; renderHist();
+  bot('Welcome back! Last time you made <b>'+esc(c.title)+'</b>'+(c.src?' from <b>'+esc(c.src)+'</b>':'')+'.<br>Send a new link or file and I will build a fresh APK for you 🚀');
+  document.getElementById('side').classList.remove('open');
 }
-async function submitForm(form){
-  ov.classList.add('show'); ovRetry.style.display='none';
-  ovTitle.textContent='Uploading your files…'; ovText.textContent='Keep this page open. Large files can take a little longer on slow connections.';
-  const steps=[['Contacting the builder…','The free server sometimes needs a few seconds to wake up.'],['Starting your build…','Almost there — handing your files to the builder.']];
-  let si=0; const timer=setInterval(()=>{ if(si<steps.length){ ovTitle.textContent=steps[si][0]; ovText.textContent=steps[si][1]; si++; } },6000);
+function hero(){
+  wrap.innerHTML='<div class="hero"><div class="scene">'
+  +'<div class="chip3d c1">🌐 Website → App</div><div class="chip3d c2">📦 ZIP → App</div><div class="chip3d c3">⚡ Ready in ~1 min</div>'
+  +'<div class="phone3d"><div class="screen"><div class="pi" id="heroIcon">Z</div><b id="heroName">Your App</b><small>ZVXAY APK MAKER</small></div></div></div>'
+  +'<h1>Turn anything into<br>an <span>Android app</span></h1>'
+  +'<p>Send a website link, an HTML file or a ZIP — I will build a real signed APK for you, right here in chat.</p>'
+  +'<div class="suggest"><button onclick="quick(\'link\')">🔗 I have a website link</button>'
+  +'<button onclick="quick(\'html\')">📄 Upload HTML file</button>'
+  +'<button onclick="quick(\'zip\')">🗂️ Upload ZIP source</button></div></div>';
+}
+function newChat(save=true){
+  S=freshState(); curId='c'+Date.now(); hero(); renderHist(); updatePreviewBtn();
+  document.getElementById('side').classList.remove('open'); input.focus();
+}
+function quick(k){
+  if(k==='link'){input.value='';input.placeholder='Paste your website link here… e.g. example.com';input.focus()}
+  else pickFile(k);
+}
+function pickFile(kind){
+  const f=$('#file');
+  f.accept=kind==='html'?'.html,.htm':kind==='zip'?'.zip':'image/png,image/jpeg,image/webp';
+  f.dataset.kind=kind; f.click();
+}
+function msg(html,me=false){
+  const d=document.createElement('div'); d.className='msg'+(me?' me':'');
+  d.innerHTML='<div class="av">'+(me?'You':'Z')+'</div><div class="bubble">'+html+'</div>';
+  wrap.appendChild(d); scroll(); return d.querySelector('.bubble');
+}
+function bot(html){return msg(html)}
+function me(html){return msg(html,true)}
+function typing(ms=750){
+  const b=bot('<div class="typing"><i></i><i></i><i></i></div>');
+  return new Promise(r=>setTimeout(()=>{b.closest('.msg').remove();r()},ms));
+}
+async function botSay(html,ms){await typing(ms);return bot(html)}
+function fmtSize(n){return n>1048576?(n/1048576).toFixed(1)+' MB':Math.max(1,Math.round(n/1024))+' KB'}
+function updatePreviewBtn(){$('#pvBtn').disabled=!(S&&(S.url||S.file))}
+function syncHero(){
+  const hi=$('#heroIcon'),hn=$('#heroName');
+  if(hi&&S.iconURL)hi.innerHTML='<img src="'+S.iconURL+'">';
+  if(hn&&S.name)hn.textContent=S.name;
+}
+/* ---------- flow ---------- */
+async function setSource(kind,data,fileObj){
+  S.kind=kind;
+  if(kind==='web'){S.url=data;me('🔗 '+esc(data))}
+  else{S.file=fileObj;S.fileName=fileObj.name;
+    me('<div class="filecard"><div class="fi">'+(kind==='html'?'📄':'🗂️')+'</div><div><b>'+esc(fileObj.name)+'</b><small>'+fmtSize(fileObj.size)+' • '+(kind==='html'?'HTML file':'ZIP source')+'</small></div></div>');}
+  updatePreviewBtn(); saveHist(S.name||S.url||S.fileName);
+  S.stage='icon';
+  const b=await botSay('Perfect! 🎉 Now send me your app\'s <b>icon photo (PFP)</b> — it will show on the home screen.<br><span style="color:var(--mut);font-size:13.5px">Square image works best. Or skip and I will design one for you.</span>');
+  b.innerHTML+='<div class="opts"><button class="primary" onclick="pickFile(\'icon\')">🖼️ Upload icon photo</button><button onclick="skipIcon()">✨ Design one for me</button></div>';
+}
+async function setIcon(fileObj){
+  S.icon=fileObj; S.iconURL=URL.createObjectURL(fileObj); syncHero();
+  me('<img class="att" src="'+S.iconURL+'">');
+  askName();
+}
+async function skipIcon(){me('✨ Design one for me');askName()}
+function nameSuggestion(){
+  let base='My App';
+  if(S.url){try{base=new URL(S.url).hostname.replace(/^www\./,'').split('.')[0]}catch(e){}}
+  else if(S.fileName)base=S.fileName.replace(/\.(html?|zip)$/i,'').replace(/[-_]+/g,' ');
+  base=base.trim().replace(/\b\w/g,c=>c.toUpperCase()).slice(0,30)||'My App';
+  return base;
+}
+async function askName(){
+  S.stage='name'; const sug=nameSuggestion();
+  const b=await botSay('Love it! 😍 Now, what should your app be <b>called</b>?<br><span style="color:var(--mut);font-size:13.5px">Type a name below, or tap a suggestion.</span>');
+  b.innerHTML+='<div class="opts"><button class="primary" onclick="setName(\''+esc(sug).replace(/'/g,"\\'")+'\')">'+esc(sug)+'</button><button onclick="setName(\''+esc(sug)+' App\')">'+esc(sug)+' App</button></div>';
+  input.placeholder='Type your app name…'; input.focus();
+}
+async function setName(name){
+  S.name=(name||'').trim().slice(0,40)||nameSuggestion(); syncHero(); me('📱 '+esc(S.name));
+  S.stage='options'; saveHist(S.name);
+  const b=await botSay('Great name! 🎨 Pick a <b>theme colour</b> for your app splash, then hit build. Tap <b>👁 Preview</b> above anytime to see how it will look.');
+  b.innerHTML+='<div class="swatches">'+COLORS.map(c=>'<button class="sw'+(c===S.color?' on':'')+'" style="background:'+c+'" onclick="setColor(\''+c+'\',this)"></button>').join('')+'</div>'
+   +'<div class="opts"><button onclick="setVersion(this)">Version: <b id="verLbl">1.0</b></button>'
+   +'<button onclick="openPreview()">👁 Preview app</button>'
+   +'<button class="primary" onclick="build()">🚀 Build my APK</button></div>';
+  input.placeholder='Ask anything, or press Build…';
+}
+function setColor(c,el){S.color=c;document.querySelectorAll('.sw').forEach(s=>s.classList.remove('on'));el.classList.add('on')}
+function setVersion(el){
+  const vs=['1.0','1.1','2.0','3.0']; const i=(vs.indexOf(S.version)+1)%vs.length;
+  S.version=vs[i]; const l=document.getElementById('verLbl'); if(l)l.textContent=S.version;
+}
+/* ---------- preview ---------- */
+function openPreview(){
+  if(!S||!(S.url||S.file))return;
+  $('#pvTitle').textContent=(S.name||'Your app')+' preview';
+  const scr=$('#pvScreen'), opts=$('#pvOpts');
+  const splash='<div class="splashprev" style="background:linear-gradient(165deg,'+S.color+',#00b8d9)"><div class="pi">'
+    +(S.iconURL?'<img src="'+S.iconURL+'">':esc((S.name||'A')[0].toUpperCase()))+'</div><b style="font-size:19px">'+esc(S.name||'Your App')+'</b><small style="opacity:.85;font-weight:700">v'+S.version+' • ZVXAY</small></div>';
+  scr.innerHTML=splash;
+  opts.innerHTML='<button onclick="pvSplash()">🎨 Splash screen</button>'
+    +(S.kind==='web'||S.kind==='html'?'<button class="primary" onclick="pvLive()">📱 Open app screen</button>':'');
+  $('#pvSub').textContent=S.kind==='zip'?'Splash preview — your ZIP opens full-screen inside':'Splash preview — tap Open app screen to see it live';
+  $('#modal').classList.add('open');
+}
+function pvSplash(){openPreview()}
+function pvLive(){
+  const scr=$('#pvScreen');
+  if(S.kind==='web')scr.innerHTML='<iframe src="'+esc(S.url)+'" sandbox="allow-scripts allow-same-origin allow-forms"></iframe>';
+  else if(S.kind==='html'&&S.file)scr.innerHTML='<iframe src="'+URL.createObjectURL(S.file)+'" sandbox="allow-scripts allow-same-origin"></iframe>';
+}
+function closePreview(){$('#modal').classList.remove('open')}
+/* ---------- build ---------- */
+async function build(){
+  if(S.stage==='building')return; S.stage='building';
+  me('🚀 Build my APK');
+  const steps=['Preparing your app','Designing icon & splash','Compiling Android package','Signing your APK','Final checks'];
+  const b=await botSay('Building <b>'+esc(S.name)+'</b> for you… sit back ✨<div class="steps">'
+    +steps.map((s,i)=>'<div class="step" id="st'+i+'"><span class="dot"></span>'+s+'</div>').join('')
+    +'</div><div class="bar"><i id="pbar"></i></div>',600);
+  const setStep=i=>{steps.forEach((_,j)=>{const el=document.getElementById('st'+j);if(!el)return;
+    el.className='step '+(j<i?'done':j===i?'doing':'');
+    el.querySelector('.dot').textContent=j<i?'✓':''});
+    const bar=document.getElementById('pbar'); if(bar)bar.style.width=Math.min(96,(i/steps.length)*100+12)+'%';};
+  setStep(0);
+  const fd=new FormData();
+  fd.append('app_name',S.name); fd.append('version_name',S.version); fd.append('theme_color',S.color);
+  if(S.icon)fd.append('icon',S.icon);
+  let endpoint='/build';
+  if(S.kind==='web')fd.append('url',S.url);
+  else if(S.kind==='html'){endpoint='/build-html';fd.append('html_file',S.file)}
+  else{endpoint='/build-source';fd.append('source_zip',S.file)}
+  let jobId=null;
   try{
+    setStep(1);
     let res;
-    try{ res=await fetch(form.action,{method:'POST',body:new FormData(form),redirect:'follow'}); }
-    catch(e){ await new Promise(r=>setTimeout(r,3000)); res=await fetch(form.action,{method:'POST',body:new FormData(form),redirect:'follow'}); }
-    clearInterval(timer);
-    if(!res.ok) throw new Error('server');
-    const nameInput=form.querySelector('[name=app_name]');
-    saveRecent(nameInput?nameInput.value.trim():'', res.url);
-    location.href=res.url;
-  }catch(e){
-    clearInterval(timer);
-    ovTitle.textContent='Could not reach the builder';
-    ovText.textContent='The server may be waking up or restarting. Wait a few seconds and try again.';
-    ovRetry.style.display='inline-block';
+    try{res=await fetch(endpoint,{method:'POST',body:fd,redirect:'follow'})}
+    catch(e){await new Promise(r=>setTimeout(r,3500));res=await fetch(endpoint,{method:'POST',body:fd,redirect:'follow'})}
+    const m=res.url.match(/status\/([a-z0-9]+)/i);
+    if(m)jobId=m[1];
+    if(!jobId)throw new Error('Builder did not accept the build. Please try again.');
+  }catch(e){return buildFail(e.message)}
+  S.jobId=jobId; setStep(2);
+  const t0=Date.now();
+  const timer=setInterval(()=>{const el=Date.now()-t0;
+    if(el>18000)setStep(3); if(el>42000)setStep(4);},1000);
+  while(true){
+    await new Promise(r=>setTimeout(r,2500));
+    let st;
+    try{st=await (await fetch('/api/status/'+jobId)).json()}catch(e){continue}
+    if(st.status==='done'){clearInterval(timer);setStep(steps.length);
+      const bar=document.getElementById('pbar'); if(bar)bar.style.width='100%';
+      S.done=true; S.stage='done'; saveHist(S.name); confetti();
+      await botSay('🎉 <b>'+esc(S.name)+'</b> is ready! Your real signed APK is built.<br>'
+        +'<a class="dlbtn" href="/download/'+jobId+'">⬇️ Download APK</a>'
+        +'<div class="opts"><button onclick="openPreview()">👁 Preview</button><button onclick="newChat()">＋ Build another app</button></div>'
+        +'<p style="color:var(--mut);font-size:13px;margin-top:10px">If your phone asks about “unknown sources”, tap Allow — normal for apps outside the Play Store.</p>',500);
+      return;
+    }
+    if(st.status==='error'||st.status==='missing'){clearInterval(timer);return buildFail(st.error||'The build did not finish.')}
+    if(Date.now()-t0>600000){clearInterval(timer);return buildFail('This is taking too long — please try again.')}
   }
 }
-$$('form.panel').forEach(form=>form.addEventListener('submit',ev=>{
-  ev.preventDefault();
-  const err=validate(form);
-  if(err){ showErr(form,err); return; }
-  form.querySelector('.ferr').style.display='none';
-  lastForm=form; submitForm(form);
-}));
-ovRetry.addEventListener('click',()=>{ if(lastForm) submitForm(lastForm); });
+async function buildFail(err){
+  S.stage='options';
+  const b=await botSay('😢 Oops — '+esc(err||'something went wrong.'));
+  b.innerHTML+='<div class="opts"><button class="primary" onclick="build()">↻ Try again</button><button onclick="newChat()">＋ Start over</button></div>';
+}
+function confetti(){
+  const c=document.createElement('div');c.className='confetti';document.body.appendChild(c);
+  const cols=['#6d4aff','#00b8d9','#ff5c9e','#ffb300','#0a9d58'];
+  for(let i=0;i<70;i++){const p=document.createElement('i');
+    p.style.left=Math.random()*100+'vw';p.style.background=cols[i%5];
+    p.style.animationDuration=(2.2+Math.random()*1.8)+'s';p.style.animationDelay=(Math.random()*.5)+'s';
+    p.style.transform='rotate('+Math.random()*360+'deg)';c.appendChild(p)}
+  setTimeout(()=>c.remove(),4800);
+}
+/* ---------- input handling ---------- */
+function handleFile(f,forceKind){
+  if(!f)return;
+  const name=f.name.toLowerCase();
+  if(forceKind==='icon'||/^image\//.test(f.type)){ if(S.stage==='icon'||forceKind==='icon')return setIcon(f); }
+  if(f.size>50*1024*1024){bot('😢 That file is larger than <b>50 MB</b> — please remove heavy files and try again.');return}
+  if(name.endsWith('.html')||name.endsWith('.htm'))return setSource('html',null,f);
+  if(name.endsWith('.zip'))return setSource('zip',null,f);
+  bot('🤔 I can build from a <b>website link</b>, an <b>HTML file</b> or a <b>ZIP</b> of your site source. Try one of those!');
+}
+$('#file').addEventListener('change',e=>{handleFile(e.target.files[0],e.target.dataset.kind);e.target.value=''});
+async function send(){
+  const text=input.value.trim(); if(!text)return;
+  input.value=''; input.style.height='auto';
+  if(S.stage==='name')return setName(text);
+  if(S.stage==='source'||S.stage==='done'){
+    let url=text.replace(/\s+/g,'');
+    if(!/^https?:\/\//i.test(url))url='https://'+url;
+    try{const u=new URL(url); if(!u.hostname.includes('.'))throw 0; return setSource('web',u.href)}
+    catch(e){me(esc(text));return botSay('🤔 That does not look like a website link. Paste something like <b>example.com</b> — or attach an HTML / ZIP file with 📎')}
+  }
+  if(S.stage==='icon'){me(esc(text));return botSay('🖼️ Send the icon photo with the 📎 button, or tap <b>Design one for me</b> above.')}
+  me(esc(text));
+  return botSay('✨ Ready when you are — tap <b>👁 Preview</b> to see your app, or <b>🚀 Build my APK</b> to create it.');
+}
+input.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send()}});
+input.addEventListener('input',()=>{input.style.height='auto';input.style.height=Math.min(120,input.scrollHeight)+'px'});
+const cbox=$('#cbox');
+['dragover','dragenter'].forEach(ev=>document.addEventListener(ev,e=>{e.preventDefault();cbox.classList.add('drag')}));
+['dragleave','drop'].forEach(ev=>document.addEventListener(ev,e=>{e.preventDefault();cbox.classList.remove('drag')}));
+document.addEventListener('drop',e=>{const f=e.dataTransfer.files[0];if(f)handleFile(f)});
+document.addEventListener('paste',e=>{
+  const f=[...(e.clipboardData||{}).files||[]][0];
+  if(f&&(S.stage==='icon'||/^image\//.test(f.type))){e.preventDefault();handleFile(f)}
+});
+newChat();
 </script>
 </body>
 </html>
@@ -370,36 +439,36 @@ STATUS_HTML = r"""<!DOCTYPE html>
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Build Status — WEB 2 APK</title>
+<title>Build Status — ZVXAY APK Maker</title>
 <style>
 *{margin:0;padding:0;box-sizing:border-box;font-family:Inter,'Segoe UI',system-ui,sans-serif}
-body{background:#070b18;color:#edf1fa;min-height:100vh}
+body{background:#f6f7fb;color:#141a2e;min-height:100vh}
 .wrap{max-width:520px;margin:0 auto;padding:44px 18px;text-align:center}
-h1{font-size:22px}h1 span{color:#f5c542}
-.card{background:#0d1730;border:1px solid #1e2c52;border-radius:18px;padding:32px 22px;margin-top:22px}
-.spin{width:48px;height:48px;margin:0 auto;border-radius:50%;border:4px solid #22345f;border-top-color:#f5c542;animation:sp .8s linear infinite}
+h1{font-size:22px}h1 span{color:#6d4aff}
+.card{background:#ffffff;border:1px solid #e6e9f4;border-radius:18px;padding:32px 22px;margin-top:22px}
+.spin{width:48px;height:48px;margin:0 auto;border-radius:50%;border:4px solid #e6e9f4;border-top-color:#6d4aff;animation:sp .8s linear infinite}
 @keyframes sp{to{transform:rotate(360deg)}}
 .big{font-size:46px}
-p{color:#93a5c9;font-size:15px;margin-top:13px;line-height:1.6}
-a.btn{display:block;margin-top:20px;padding:15px;border-radius:12px;text-decoration:none;background:linear-gradient(135deg,#f5c542,#e09c1a);color:#161616;font-size:17px;font-weight:800}
-a.ghost{display:block;margin-top:13px;color:#93a5c9;font-size:14px}
+p{color:#6b7590;font-size:15px;margin-top:13px;line-height:1.6}
+a.btn{display:block;margin-top:20px;padding:15px;border-radius:12px;text-decoration:none;background:linear-gradient(135deg,#6d4aff,#00b8d9);color:#fff;font-size:17px;font-weight:800}
+a.ghost{display:block;margin-top:13px;color:#6b7590;font-size:14px}
 .err{color:#ff9db1;word-break:break-word;font-size:13px}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <h1>WEB <span>2</span> APK</h1>
+  <h1>ZVXAY <span>APK Maker</span></h1>
   <div class="card">
     {% if job.status == 'building' %}
       <div class="spin"></div>
-      <p><b style="color:#fff">{{ job.app_name }}</b> is building…<br>This page refreshes itself — usually under a minute.</p>
+      <p><b style="color:#141a2e">{{ job.app_name }}</b> is building…<br>This page refreshes itself — usually under a minute.</p>
       <script>
         setInterval(async()=>{try{const r=await fetch('/api/status/{{ job_id }}');const d=await r.json();
         if(d.status!=='building')location.reload();}catch(e){}},3000);
       </script>
     {% elif job.status == 'done' %}
       <div class="big">✅</div>
-      <p><b style="color:#fff">{{ job.app_name }}</b> is ready!</p>
+      <p><b style="color:#141a2e">{{ job.app_name }}</b> is ready!</p>
       <a class="btn" href="/download/{{ job_id }}">⬇️ Download APK</a>
       <p>If your phone asks about "unknown sources", tap Allow — that is normal for apps installed outside the Play Store.</p>
       <a class="ghost" href="/">Build another app →</a>
@@ -416,21 +485,21 @@ a.ghost{display:block;margin-top:13px;color:#93a5c9;font-size:14px}
 """
 
 
-def _worker(job_id, url, app_name, icon_path):
+def _worker(job_id, url, app_name, icon_path, version_name="1.0", theme_color=None):
     job_dir = os.path.join(BUILDS, job_id)
     try:
         with _build_lock:
-            apk = builder.build_apk(job_dir, url, app_name, icon_path)
+            apk = builder.build_apk(job_dir, url, app_name, icon_path, version_name, theme_color)
         jobs[job_id].update(status="done", apk=apk)
     except Exception as e:
         jobs[job_id].update(status="error", error=str(e)[:400])
 
 
-def _source_worker(job_id, app_name, icon_path, www_dir):
+def _source_worker(job_id, app_name, icon_path, www_dir, version_name="1.0", theme_color=None):
     job_dir = os.path.join(BUILDS, job_id)
     try:
         with _build_lock:
-            apk = builder.build_source_apk(job_dir, app_name, icon_path, www_dir)
+            apk = builder.build_source_apk(job_dir, app_name, icon_path, www_dir, version_name, theme_color)
         jobs[job_id].update(status="done", apk=apk)
     except Exception as e:
         jobs[job_id].update(status="error", error=str(e)[:400])
@@ -454,6 +523,14 @@ def _save_icon(request_files, job_dir):
             return icon_path
     return None
 
+
+
+def _opts():
+    v=(request.form.get("version_name") or "1.0").strip()[:12]
+    if not re.fullmatch(r"[0-9]+(\.[0-9]+){0,2}", v): v="1.0"
+    c=(request.form.get("theme_color") or "").strip()
+    if not re.fullmatch(r"#[0-9a-fA-F]{6}", c): c=None
+    return v,c
 
 @app.errorhandler(RequestEntityTooLarge)
 def too_large(e):
@@ -480,7 +557,7 @@ def build():
         app_name = parsed.netloc.split(".")[0].capitalize()
     job_id, job_dir = _new_job(app_name)
     icon_path = _save_icon(request.files, job_dir)
-    threading.Thread(target=_worker, args=(job_id, url, app_name, icon_path), daemon=True).start()
+    v,c=_opts(); threading.Thread(target=_worker, args=(job_id, url, app_name, icon_path, v, c), daemon=True).start()
     return redirect(url_for("status", job_id=job_id))
 
 
@@ -497,7 +574,7 @@ def build_html():
     os.makedirs(www_dir, exist_ok=True)
     hf.save(os.path.join(www_dir, "index.html"))
     icon_path = _save_icon(request.files, job_dir)
-    threading.Thread(target=_source_worker, args=(job_id, app_name, icon_path, www_dir), daemon=True).start()
+    v,c=_opts(); threading.Thread(target=_source_worker, args=(job_id, app_name, icon_path, www_dir, v, c), daemon=True).start()
     return redirect(url_for("status", job_id=job_id))
 
 
@@ -548,7 +625,7 @@ def build_source():
     except Exception as e:
         jobs[job_id].update(status="error", error=str(e)[:400])
         return redirect(url_for("status", job_id=job_id))
-    threading.Thread(target=_source_worker, args=(job_id, app_name, icon_path, www_dir), daemon=True).start()
+    v,c=_opts(); threading.Thread(target=_source_worker, args=(job_id, app_name, icon_path, www_dir, v, c), daemon=True).start()
     return redirect(url_for("status", job_id=job_id))
 
 
